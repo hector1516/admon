@@ -64,6 +64,8 @@ jobs:
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          cache-from: type=gha,scope=admon
+          cache-to: type=gha,mode=max,scope=admon
 
       - name: Resumen
         run: |
