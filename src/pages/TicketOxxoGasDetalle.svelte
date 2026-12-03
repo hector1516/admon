@@ -1,5 +1,5 @@
 <script>
-	import { Search, X, ArrowLeft, Minus, Plus, RefreshCw, Ticket, AlertTriangle, Receipt } from 'lucide-svelte';
+	import { Search, X, ArrowLeft, Minus, Plus, RefreshCw, Ticket, AlertTriangle, Receipt, Printer, Clock3, CheckCircle2, Circle, Fuel, FileText, Mail } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
 	import { navigate } from '$lib/router.js';
@@ -37,6 +37,30 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	// w=0 => imagen original (el backend solo hace thumbnail si w>0)
 	function imgUrl(ticket, w) {
 		return `/api/tickets-oxxogas/${ticket.id}/imagen?w=${w}&token=${encodeURIComponent(token())}`;
+	}
+
+	function facturaUrl(ticket) {
+		return `/api/tickets-oxxogas/${ticket.id}/factura?token=${encodeURIComponent(token())}`;
+	}
+
+	function cronologia(ticket) {
+		return [
+			{ label: 'Vale solicitado', fecha: ticket?.fecha_vale, fuente: 'Field', icon: Ticket },
+			{ label: 'Vale aprobado', fecha: ticket?.fecha_aprobado, fuente: 'Field', icon: CheckCircle2 },
+			{ label: 'Vale generado en Oxxo', fecha: ticket?.fecha_generacion, fuente: 'Go Vale', icon: Fuel },
+			{ label: 'Vale usado en estación', fecha: ticket?.fecha_uso, fuente: 'Go Vale', icon: Fuel },
+			{ label: 'Ticket capturado', fecha: ticket?.fecha, fuente: 'Field', icon: Receipt },
+			{ label: 'Factura emitida', fecha: ticket?.fecha_factura, fuente: 'CFDI', icon: FileText },
+			{ label: 'Factura recibida', fecha: ticket?.fecha_correo, fuente: 'Mailbox', icon: Mail },
+			{ label: 'Vale cerrado', fecha: ticket?.fecha_cierre, fuente: 'Field', icon: CheckCircle2 }
+		];
+	}
+
+	function estadoCronologia(ticket) {
+		if (!ticket) return 'Sin datos';
+		if (ticket.fecha_uso && ticket.tiene_pdf) return 'Completo';
+		if (ticket.fecha_uso) return 'Vale usado';
+		return 'En proceso';
 	}
 
 	function fmtFecha(iso) {
@@ -196,6 +220,15 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		{#if t}
 			<span class="fecha-head"><Ticket size={14} /> Vale: {t.fecha_vale ? fmtFecha(t.fecha_vale) : '—'}</span>
 			<span class="fecha-head"><Receipt size={14} /> Ticket: {fmtFecha(t.fecha)}</span>
+			{#if t.tiene_pdf}
+				<a class="btn btn-sm btn-primary" href={facturaUrl(t)} target="_blank" rel="noopener" title="Abrir PDF de la factura para imprimir">
+					<Printer size={16} /> Imprimir factura
+				</a>
+			{:else}
+				<button class="btn btn-sm btn-secondary" type="button" disabled title="Este ticket no tiene factura PDF enlazada">
+					<Printer size={16} /> Sin factura PDF
+				</button>
+			{/if}
 		{/if}
 	</div>
 
@@ -206,6 +239,33 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	{:else if error}
 		<div class="state err"><AlertTriangle size={15} /> {error}</div>
 	{:else if t}
+		<section class="cronologia" aria-label="Cronología del vale">
+			<div class="cron-header">
+				<div>
+					<div class="cron-eyebrow">COTEJO CONTABLE</div>
+					<h2><Clock3 size={20} /> Cronología del vale</h2>
+					<p>Fechas de Field, Go Vale, CFDI y Mailbox para cotejar vale, ticket y factura.</p>
+				</div>
+				<span class="cron-estado" class:completo={estadoCronologia(t) === 'Completo'} class:usado={estadoCronologia(t) === 'Vale usado'}>
+					{estadoCronologia(t)}
+				</span>
+			</div>
+
+			<ol class="cron-lista">
+				{#each cronologia(t) as hito}
+					{@const Icono = hito.icon}
+					<li class="cron-item" class:pendiente={!hito.fecha}>
+						<span class="cron-dot"><Icono size={16} /></span>
+						<div class="cron-info">
+							<span class="cron-label">{hito.label}</span>
+							<strong>{hito.fecha ? fmtFecha(hito.fecha) : 'Pendiente'}</strong>
+							<span class="cron-fuente">{hito.fuente}</span>
+						</div>
+					</li>
+				{/each}
+			</ol>
+		</section>
+
 		<div class="grid">
 			<div class="img-box" class:has-zoom={t.tiene_foto && !imgError}>
 				{#if t.tiene_foto && !imgError}
@@ -344,6 +404,110 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	.fecha-head { font-size: var(--font-size-xs); color: var(--color-text-muted); background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 999px; padding: 0.25rem 0.7rem; }
 	.state { text-align: center; color: var(--color-text-muted); padding: 3rem 1rem; font-size: var(--font-size-sm); }
 	.state.err { color: var(--color-danger-light); }
+
+	.cronologia {
+		position: relative;
+		margin: 0 0 1.15rem;
+		padding: 1.15rem 1.25rem 1.2rem;
+		border: 1px solid rgba(255, 174, 0, 0.38);
+		border-radius: 18px;
+		background:
+			radial-gradient(circle at 0% 0%, rgba(255, 174, 0, 0.16), transparent 34%),
+			linear-gradient(135deg, rgba(255, 174, 0, 0.08), rgba(10, 132, 255, 0.04) 55%, transparent);
+		box-shadow: 0 18px 50px -30px rgba(255, 174, 0, 0.55);
+		overflow: hidden;
+	}
+	.cronologia::before {
+		content: "";
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: 4px;
+		background: linear-gradient(180deg, #ffae00, #0a84ff);
+	}
+	.cron-header {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 1rem;
+	}
+	.cron-eyebrow {
+		font-size: 0.68rem;
+		font-weight: 800;
+		letter-spacing: 0.16em;
+		color: #ffae00;
+	}
+	.cron-header h2 {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		margin: 0.2rem 0 0.25rem;
+		font-size: var(--font-size-lg);
+		color: var(--color-text-strong);
+	}
+	.cron-header p {
+		margin: 0;
+		max-width: 58ch;
+		font-size: var(--font-size-sm);
+		color: var(--color-text-muted);
+	}
+	.cron-estado {
+		flex: 0 0 auto;
+		padding: 0.3rem 0.7rem;
+		border: 1px solid rgba(255, 255, 255, 0.14);
+		border-radius: 999px;
+		font-size: var(--font-size-xs);
+		font-weight: 700;
+		color: var(--color-text-muted);
+		background: rgba(255, 255, 255, 0.05);
+	}
+	.cron-estado.completo { color: #34c759; border-color: rgba(52, 199, 89, 0.4); background: rgba(52, 199, 89, 0.1); }
+	.cron-estado.usado { color: #ffae00; border-color: rgba(255, 174, 0, 0.4); background: rgba(255, 174, 0, 0.1); }
+
+	.cron-lista {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0.7rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.cron-item {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.6rem;
+		min-width: 0;
+		padding: 0.7rem;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 12px;
+		background: rgba(255, 255, 255, 0.035);
+	}
+	.cron-dot {
+		display: grid;
+		place-items: center;
+		flex: 0 0 30px;
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		color: #ffae00;
+		background: rgba(255, 174, 0, 0.14);
+	}
+	.cron-info { display: flex; flex-direction: column; min-width: 0; gap: 0.12rem; }
+	.cron-label { font-size: var(--font-size-xs); color: var(--color-text-muted); }
+	.cron-info strong { font-size: var(--font-size-sm); color: var(--color-text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.cron-fuente { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; color: #0a84ff; text-transform: uppercase; }
+	.cron-item.pendiente { opacity: 0.55; }
+	.cron-item.pendiente .cron-dot { color: var(--color-text-muted); background: rgba(255, 255, 255, 0.06); }
+	.cron-item.pendiente .cron-fuente { color: var(--color-text-muted); }
+
+	@media (max-width: 1080px) {
+		.cron-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	}
+	@media (max-width: 560px) {
+		.cronologia { padding: 1rem; }
+		.cron-header { flex-direction: column; }
+		.cron-lista { grid-template-columns: 1fr; }
+	}
 
 	.grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.1rem; align-items: start; }
 	@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }

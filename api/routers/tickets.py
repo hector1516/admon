@@ -1,4 +1,6 @@
 """api/routers/tickets.py — endpoints de tickets (Fase 4)."""
+import re
+
 from fastapi import APIRouter, HTTPException, Depends, Request, Query, Form, UploadFile, File
 from fastapi.responses import Response
 from fastapi.security import OAuth2PasswordBearer
@@ -39,7 +41,9 @@ def _vales_facturados(cursor):
     # memoria); sin el ORDER BY tarda 0.2 s. Ordenar 404 filas en Python es
     # gratis, así que el orden se hace aquí abajo.
     cursor.execute(
-        "SELECT XmlFolio, Fecha, Monto, XmlLitros, XmlConcepto, XmlContent, "
+        "SELECT Id, XmlFolio, Fecha, Monto, XmlLitros, XmlConcepto, XmlContent, "
+        "PdfName, CASE WHEN PdfContent IS NOT NULL "
+        "               AND DATALENGTH(PdfContent) > 0 THEN 1 ELSE 0 END AS TienePdf, "
         "IdSolicitudVale, IdUsuario FROM HUB_OxxoGasVales"
     )
     datos = cursor.fetchall()
@@ -48,6 +52,19 @@ def _vales_facturados(cursor):
     datos.sort(key=lambda v: (v.get("Fecha") is not None, v.get("Fecha")), reverse=True)
     _VALES_CACHE.update(ts=ahora, n=n, datos=datos)
     return datos
+
+
+def _fecha_cfdi(crudo):
+    """Fecha de emisión del CFDI, si el XML la trae."""
+    if not crudo:
+        return None
+    try:
+        texto = crudo.decode("utf-8", "ignore") if isinstance(
+            crudo, (bytes, bytearray)) else str(crudo)
+    except Exception:
+        return None
+    m = re.search(r'\bFecha="([^"]+)"', texto)
+    return m.group(1).replace("T", " ") if m else None
 
 
 
@@ -127,7 +144,10 @@ def tickets_oxxogas_list(
                 CASE WHEN T.ImagenTicket IS NOT NULL THEN 1 ELSE 0 END AS TieneFoto,
                 COALESCE(C.Cliente, SC.Cliente) AS Cliente,
                 A.MarcaModelo, A.Placas, U.Nombre AS Capturo,
-                S.FechaSolicitud AS ValeSolicitud, S.Id AS ValeId
+                S.FechaSolicitud AS ValeSolicitud, S.FechaAprobado,
+                S.FechaCierre, S.Id AS ValeId,
+                VC.FechaCreacionGoVale, VC.FechaUsoGoVale,
+                VC.FechaEnvioGoVale, VC.QrCode AS ValeGoVale
             FROM HUB_OxxoGasTickets T
             LEFT JOIN {_CLIENTES_UNICOS} C ON C.IdCliente = T.IdCliente
             LEFT JOIN HUB_Automoviles A ON A.Id = T.IdVehiculo
@@ -135,6 +155,8 @@ def tickets_oxxogas_list(
             LEFT JOIN HUB_SolicitudVales S
                    ON S.Id = T.IdSolicitudVale
                   AND S.IdSolicitante = T.IdUsuario
+            LEFT JOIN HUB_OxxoGas_VouchersCache VC
+                   ON VC.QrCode = S.IdValeGoVale
             LEFT JOIN {_CLIENTES_UNICOS} SC ON SC.IdCliente = S.IdCliente
             ORDER BY T.FechaRegistro DESC
             OFFSET {offset} ROWS FETCH NEXT {limit} ROWS ONLY
@@ -290,6 +312,15 @@ def tickets_oxxogas_list(
                 "monto": float(v["Monto"]) if v and v["Monto"] is not None else None,
                 "litros": float(v["XmlLitros"]) if v and v["XmlLitros"] is not None else None,
                 "concepto": v["XmlConcepto"] if v else None,
+                "tiene_pdf": bool(v.get("TienePdf")) if v else False,
+                "pdf_nombre": v.get("PdfName") if v else None,
+                "fecha_factura": _fecha_cfdi(v.get("XmlContent")) if v else None,
+                "fecha_correo": (v.get("Fecha").isoformat() if v and v.get("Fecha") else None),
+                "fecha_aprobado": (t["FechaAprobado"].isoformat() if t.get("FechaAprobado") else None),
+                "fecha_generacion": (t["FechaCreacionGoVale"].isoformat() if t.get("FechaCreacionGoVale") else None),
+                "fecha_uso": (t["FechaUsoGoVale"].isoformat() if t.get("FechaUsoGoVale") else None),
+                "fecha_envio": (t["FechaEnvioGoVale"].isoformat() if t.get("FechaEnvioGoVale") else None),
+                "fecha_cierre": (t["FechaCierre"].isoformat() if t.get("FechaCierre") else None),
             })
         # Agregar vales GENERADOS sin ticket como "tickets pendientes"
         for s in solicitudes_pendientes:
@@ -322,6 +353,14 @@ def tickets_oxxogas_list(
                 "estatus_vale": s.get("Estatus"),
                 "fecha_aprobado": (s["FechaAprobado"].isoformat()
                                    if s.get("FechaAprobado") else None),
+                "fecha_generacion": None,
+                "fecha_uso": None,
+                "fecha_envio": None,
+                "fecha_cierre": None,
+                "fecha_factura": None,
+                "fecha_correo": None,
+                "tiene_pdf": False,
+                "pdf_nombre": None,
                 "kilometros": s.get("Kilometros"),
                 "motivo": s.get("Motivo"),
                 "motivo_codigo": s.get("MotivoCodigo"),
@@ -448,6 +487,78 @@ def tickets_oxxogas_imagen(ticket_id: int, w: int = 0,
 # ═══════════════════════════════════════════════════════════════════════════
 # Captura manual de ticket OxxoGas desde Admon
 # ═══════════════════════════════════════════════════════════════════════════
+
+@router.get("/api/tickets-oxxogas/{ticket_id:int}/factura")
+def tickets_oxxogas_factura(
+    ticket_id: int,
+    request: Request,
+    current_user: dict = Depends(_user_from_header_or_query),
+):
+    """PDF de la factura del ticket, para abrirlo e imprimirlo."""
+    _require_vales_oxxogas(current_user)
+    conn = get_connection()
+    try:
+        cursor = conn.cursor(as_dict=True)
+        cursor.execute(
+            "SELECT IdSolicitudVale, FolioTicket FROM HUB_OxxoGasTickets WHERE Id = %s",
+            (int(ticket_id),),
+        )
+        ticket = cursor.fetchone()
+        if not ticket:
+            raise HTTPException(status_code=404, detail="Ticket no encontrado")
+
+        fila = None
+        sid = ticket.get("IdSolicitudVale")
+        if sid is not None:
+            cursor.execute(
+                "SELECT TOP 1 PdfContent, PdfName FROM HUB_OxxoGasVales "
+                "WHERE IdSolicitudVale = %s AND PdfContent IS NOT NULL "
+                "  AND DATALENGTH(PdfContent) > 0 ORDER BY Fecha DESC",
+                (int(sid),),
+            )
+            fila = cursor.fetchone()
+
+        folio = str(ticket.get("FolioTicket") or "").strip()
+        if not fila and folio:
+            cursor.execute(
+                "SELECT TOP 1 PdfContent, PdfName FROM HUB_OxxoGasVales "
+                "WHERE XmlFolio = %s AND PdfContent IS NOT NULL "
+                "  AND DATALENGTH(PdfContent) > 0 ORDER BY Fecha DESC",
+                (folio,),
+            )
+            fila = cursor.fetchone()
+
+        if not fila and folio:
+            cursor.execute(
+                "SELECT TOP 1 PdfContent, PdfName FROM HUB_OxxoGasVales "
+                "WHERE CAST(XmlContent AS VARCHAR(MAX)) LIKE %s "
+                "  AND PdfContent IS NOT NULL AND DATALENGTH(PdfContent) > 0 "
+                "ORDER BY Fecha DESC",
+                (f"%{folio}%",),
+            )
+            fila = cursor.fetchone()
+
+        if not fila or not fila.get("PdfContent"):
+            raise HTTPException(
+                status_code=404,
+                detail="Este ticket no tiene factura PDF enlazada.",
+            )
+
+        nombre = str(fila.get("PdfName") or f"Factura_{folio}.pdf").replace('"', "")
+        return Response(
+            content=bytes(fila["PdfContent"]),
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'inline; filename="{nombre}"',
+                "Cache-Control": "private, max-age=300",
+            },
+        )
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
 
 @router.get("/api/tickets-oxxogas/vales-abiertos")
 def tickets_oxxogas_vales_abiertos(

@@ -202,11 +202,17 @@
 						{#if t.fecha_vale}
 							<div class="fecha"><Ticket size={16} /> Vale: {fmtFecha(t.fecha_vale)}</div>
 						{/if}
+						{#if t.fecha_uso}
+							<div class="fecha"><Clock size={16} /> Uso: {fmtFecha(t.fecha_uso)}</div>
+						{/if}
 						<div class="chips">
 							{#if t.factura}
 								<span class="chip ok" title="Factura enlazada"><Receipt size={16} /> {t.factura}</span>
 							{:else}
 								<span class="chip pend" title="Sin factura"><Clock size={16} /> Factura: Pendiente</span>
+							{/if}
+							{#if t.tiene_pdf}
+								<span class="chip ok" title="Factura PDF disponible"><FileText size={16} /> PDF</span>
 							{/if}
 							{#if t.estacion}
 								<span class="chip ok" title="Estación capturada"><Fuel size={16} /> {t.estacion}</span>
