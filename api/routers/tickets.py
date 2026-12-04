@@ -507,37 +507,55 @@ def tickets_oxxogas_factura(
         if not ticket:
             raise HTTPException(status_code=404, detail="Ticket no encontrado")
 
-        fila = None
+        # Primero se localiza la fila SIN arrastrar el blob: leer 400 KB de
+        # PdfContent en una consulta con filtro por columna no indexada tumba
+        # la conexión en el SQL que vive con poca memoria. El PDF se lee
+        # después por llave primaria.
+        factura_id = None
         sid = ticket.get("IdSolicitudVale")
         if sid is not None:
             cursor.execute(
-                "SELECT TOP 1 PdfContent, PdfName FROM HUB_OxxoGasVales "
+                "SELECT TOP 1 Id FROM HUB_OxxoGasVales "
                 "WHERE IdSolicitudVale = %s AND PdfContent IS NOT NULL "
                 "  AND DATALENGTH(PdfContent) > 0 ORDER BY Fecha DESC",
                 (int(sid),),
             )
-            fila = cursor.fetchone()
+            fila_id = cursor.fetchone()
+            factura_id = fila_id.get("Id") if fila_id else None
 
         folio = str(ticket.get("FolioTicket") or "").strip()
-        if not fila and folio:
+        if not factura_id and folio:
             cursor.execute(
-                "SELECT TOP 1 PdfContent, PdfName FROM HUB_OxxoGasVales "
+                "SELECT TOP 1 Id FROM HUB_OxxoGasVales "
                 "WHERE XmlFolio = %s AND PdfContent IS NOT NULL "
                 "  AND DATALENGTH(PdfContent) > 0 ORDER BY Fecha DESC",
                 (folio,),
             )
-            fila = cursor.fetchone()
+            fila_id = cursor.fetchone()
+            factura_id = fila_id.get("Id") if fila_id else None
 
-        if not fila and folio:
+        if not factura_id and folio:
             cursor.execute(
-                "SELECT TOP 1 PdfContent, PdfName FROM HUB_OxxoGasVales "
+                "SELECT TOP 1 Id FROM HUB_OxxoGasVales "
                 "WHERE CAST(XmlContent AS VARCHAR(MAX)) LIKE %s "
                 "  AND PdfContent IS NOT NULL AND DATALENGTH(PdfContent) > 0 "
                 "ORDER BY Fecha DESC",
                 (f"%{folio}%",),
             )
-            fila = cursor.fetchone()
+            fila_id = cursor.fetchone()
+            factura_id = fila_id.get("Id") if fila_id else None
 
+        if not factura_id:
+            raise HTTPException(
+                status_code=404,
+                detail="Este ticket no tiene factura PDF enlazada.",
+            )
+
+        cursor.execute(
+            "SELECT PdfContent, PdfName FROM HUB_OxxoGasVales WHERE Id = %s",
+            (int(factura_id),),
+        )
+        fila = cursor.fetchone()
         if not fila or not fila.get("PdfContent"):
             raise HTTPException(
                 status_code=404,
