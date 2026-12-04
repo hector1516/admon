@@ -225,10 +225,13 @@ def tickets_oxxogas_list(
                    S.Kilometros, S.Motivo, S.MotivoCodigo,
                    U.Nombre AS SolicitanteNombre,
                    A.MarcaModelo, A.Placas AS AutoPlacas,
-                   C.Cliente AS ClienteNombre
+                   C.Cliente AS ClienteNombre,
+                   VC.FechaCreacionGoVale, VC.FechaUsoGoVale,
+                   VC.FechaEnvioGoVale
             FROM HUB_SolicitudVales S
             LEFT JOIN HUB_Users U ON U.Id = S.IdSolicitante
             LEFT JOIN HUB_Automoviles A ON A.Id = S.IdAutomovil
+            LEFT JOIN HUB_OxxoGas_VouchersCache VC ON VC.QrCode = S.IdValeGoVale
             LEFT JOIN (SELECT IdCliente, MIN(Cliente) AS Cliente
                        FROM clientes GROUP BY IdCliente) C ON C.IdCliente = S.IdCliente
             -- Ventana de un día, a propósito (decisión del 22-nov): este módulo
@@ -353,9 +356,12 @@ def tickets_oxxogas_list(
                 "estatus_vale": s.get("Estatus"),
                 "fecha_aprobado": (s["FechaAprobado"].isoformat()
                                    if s.get("FechaAprobado") else None),
-                "fecha_generacion": None,
-                "fecha_uso": None,
-                "fecha_envio": None,
+                "fecha_generacion": (s["FechaCreacionGoVale"].isoformat()
+                                      if s.get("FechaCreacionGoVale") else None),
+                "fecha_uso": (s["FechaUsoGoVale"].isoformat()
+                               if s.get("FechaUsoGoVale") else None),
+                "fecha_envio": (s["FechaEnvioGoVale"].isoformat()
+                                 if s.get("FechaEnvioGoVale") else None),
                 "fecha_cierre": None,
                 "fecha_factura": None,
                 "fecha_correo": None,

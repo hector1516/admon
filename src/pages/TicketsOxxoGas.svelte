@@ -272,6 +272,8 @@
 					<dt>Concepto</dt><dd>{pendienteSel.descripcion || '—'}</dd>
 					<dt>Kilómetros</dt><dd>{pendienteSel.kilometros ?? '—'}</dd>
 					<dt>Aprobado</dt><dd>{pendienteSel.fecha_aprobado ? fmtFecha(pendienteSel.fecha_aprobado) : '—'}</dd>
+					<dt>Generado en Oxxo</dt><dd>{pendienteSel.fecha_generacion ? fmtFecha(pendienteSel.fecha_generacion) : '—'}</dd>
+					<dt>Usado en estación</dt><dd>{pendienteSel.fecha_uso ? fmtFecha(pendienteSel.fecha_uso) : 'Pendiente'}</dd>
 					{#if pendienteSel.motivo}
 						<dt>Nota</dt><dd>{pendienteSel.motivo}</dd>
 					{/if}
