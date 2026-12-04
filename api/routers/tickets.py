@@ -516,8 +516,7 @@ def tickets_oxxogas_factura(
         if sid is not None:
             cursor.execute(
                 "SELECT TOP 1 Id FROM HUB_OxxoGasVales "
-                "WHERE IdSolicitudVale = %s AND PdfContent IS NOT NULL "
-                "  AND DATALENGTH(PdfContent) > 0 ORDER BY Fecha DESC",
+                "WHERE IdSolicitudVale = %s ORDER BY Fecha DESC",
                 (int(sid),),
             )
             fila_id = cursor.fetchone()
@@ -527,8 +526,7 @@ def tickets_oxxogas_factura(
         if not factura_id and folio:
             cursor.execute(
                 "SELECT TOP 1 Id FROM HUB_OxxoGasVales "
-                "WHERE XmlFolio = %s AND PdfContent IS NOT NULL "
-                "  AND DATALENGTH(PdfContent) > 0 ORDER BY Fecha DESC",
+                "WHERE XmlFolio = %s ORDER BY Fecha DESC",
                 (folio,),
             )
             fila_id = cursor.fetchone()
@@ -538,7 +536,6 @@ def tickets_oxxogas_factura(
             cursor.execute(
                 "SELECT TOP 1 Id FROM HUB_OxxoGasVales "
                 "WHERE CAST(XmlContent AS VARCHAR(MAX)) LIKE %s "
-                "  AND PdfContent IS NOT NULL AND DATALENGTH(PdfContent) > 0 "
                 "ORDER BY Fecha DESC",
                 (f"%{folio}%",),
             )
