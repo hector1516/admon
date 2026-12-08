@@ -4,7 +4,7 @@
   import { Bug, MessageCircle } from 'lucide-svelte';
 
   // Número del bot de WhatsApp (configurable)
-  const BOT_WHATSAPP = '5218123456789'; // TODO: obtener de API/config
+  const BOT_WHATSAPP = '528183589075'; // Volt bot
 
   let reporteAbierto = $state(false);
   let descripcion = $state('');
