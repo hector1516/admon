@@ -103,8 +103,12 @@
 
   <!-- Botón Reportar (derecha) -->
   <button class="nav-item nav-item--fab nav-item--report" onclick={abrirReporte} aria-label="Reportar problema">
-    <Bug size={20} />
-    <span class="nav-label">Reportar</span>
+    <svg class="siuu-icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none">
+      <!-- Silueta estilo "Siu" celebration -->
+      <path d="M12 2C10.3 2 9 3.3 9 5s1.3 3 3 3 3-1.3 3-3-1.3-3-3-3zm-1 7l-3 4v7h2v-5l2-2 2 2v5h2v-7l-3-4h-2z" />
+      <path d="M8 14l-2 6h2l1-4 1 4h2l-2-6H8zm8 0l-2 6h2l1-4 1 4h2l-2-6h-2z" opacity="0.7" />
+    </svg>
+    <span class="nav-label">Siuuuu!</span>
   </button>
 </nav>
 
