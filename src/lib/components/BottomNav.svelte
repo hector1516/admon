@@ -170,8 +170,8 @@
   }
   .nav-item.active { color: var(--color-primary, var(--color-primary)); background: rgba(255, 107, 0, 0.1); }
   .nav-item--fab { font-weight: 600; }
-  .nav-item--report { color: #FF6B6B; }
-  .nav-item--bot { color: #25D366; }
+  .nav-item--report { color: var(--color-danger); }
+  .nav-item--bot { color: var(--color-success); }
   .nav-label { font-size: 9px; line-height: 1; }
   .report-overlay {
     position: fixed; inset: 0; z-index: 100;
@@ -184,15 +184,15 @@
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
   }
   .report-modal h3 { margin: 0 0 8px; font-size: 18px; }
-  .report-hint { font-size: 13px; color: #666; margin: 0 0 16px; }
+  .report-hint { font-size: 13px; color: var(--color-text-muted); margin: 0 0 16px; }
   .report-modal textarea {
     width: 100%; min-height: 100px; padding: 12px;
-    border: 1px solid #ddd; border-radius: 8px;
+    border: 1px solid var(--color-border); border-radius: 8px;
     font-family: inherit; font-size: 15px; resize: vertical;
   }
   .report-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
   .btn { padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-size: 15px; }
-  .btn--quiet { background: transparent; color: #666; }
-  .btn--primary { background: #0066CC; color: white; }
+  .btn--quiet { background: transparent; color: var(--color-text-muted); }
+  .btn--primary { background: var(--color-primary); color: white; }
   .btn--primary:disabled { opacity: 0.5; cursor: not-allowed; }
 </style>
