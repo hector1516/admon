@@ -9,7 +9,7 @@
 	import { syncPull, syncPush, pendingCount, syncing, refreshPending } from '$lib/sync.js';
 	import { prefetchOffline } from '$lib/offlinePrefetch.js';
 	import { APP_VERSION, SHELL_VERSION } from '$lib/shell.js';
-	import ReportFab from '$lib/components/ReportFab.svelte';
+
 	import { logError, ERROR_CODES } from '$lib/audit.js';
 	import Login from './pages/Login.svelte';
 	import Dashboard from './pages/Dashboard.svelte';
@@ -259,9 +259,6 @@ import EstatusServicios from './pages/EstatusServicios.svelte';
 			<Dashboard />
 		{/if}
 		<div class="version-badge">Admon v{APP_VERSION}</div>
-		{#if $auth.user}
-			<ReportFab />
-		{/if}
 	</div>
 {:else}
 	<div class="splash">

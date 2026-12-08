@@ -1,4 +1,4 @@
-<!-- BottomNav — skin: ingram (rediseñado, incluye botones Reportar + Bot) -->
+<!-- BottomNav — skin: ingram (rediseñado, Reportar en nav + Volt flotante) -->
 <script>
   import { onMount, onDestroy } from 'svelte';
   import { path, navigate } from '$lib/router.js';
@@ -95,24 +95,23 @@
 </script>
 
 <nav class="bottom-nav" class:hidden={!navVisible} class:visible={navVisible}>
-  <!-- Botón Reportar (izquierda) -->
-  <button class="nav-item nav-item--fab nav-item--report" onclick={abrirReporte} aria-label="Reportar problema">
-    <Bug size={20} />
-    <span class="nav-label">Reportar</span>
-  </button>
-
   {#each items as item}
     <button class="nav-item" class:active={isActive(item)} onclick={item.action} aria-label={item.label}>
       <svelte:component this={item.icon} size={20} />
     </button>
   {/each}
 
-  <!-- Botón Bot (derecha) -->
-  <button class="nav-item nav-item--fab nav-item--bot" onclick={abrirBot} aria-label="Abrir bot de WhatsApp">
-    <MessageCircle size={20} />
-    <span class="nav-label">Bot</span>
+  <!-- Botón Reportar (derecha) -->
+  <button class="nav-item nav-item--fab nav-item--report" onclick={abrirReporte} aria-label="Reportar problema">
+    <Bug size={20} />
+    <span class="nav-label">Reportar</span>
   </button>
 </nav>
+
+<!-- Botón Volt (flotante izquierda) -->
+<button class="fab fab--volt" onclick={abrirBot} aria-label="Abrir bot de WhatsApp">
+  <MessageCircle size={22} />
+</button>
 
 <!-- Modal de reporte -->
 {#if reporteAbierto}
@@ -171,8 +170,25 @@
   .nav-item.active { color: var(--color-primary, var(--color-primary)); background: rgba(255, 107, 0, 0.1); }
   .nav-item--fab { font-weight: 600; }
   .nav-item--report { color: var(--color-danger); }
-  .nav-item--bot { color: var(--color-success); }
   .nav-label { font-size: 9px; line-height: 1; }
+  .fab {
+    position: fixed;
+    bottom: calc(64px + 12px + env(safe-area-inset-bottom));
+    z-index: 50;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .fab:hover { transform: scale(1.08); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2); }
+  .fab:active { transform: scale(0.95); }
+  .fab--volt { left: 16px; background: var(--color-success); color: white; }
   .report-overlay {
     position: fixed; inset: 0; z-index: 100;
     background: rgba(0, 0, 0, 0.5);
