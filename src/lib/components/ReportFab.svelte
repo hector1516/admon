@@ -1,9 +1,7 @@
-<!-- ReportFab — botones flotantes: Reportar (izq) + Bot (der) -->
+<!-- ReportFab — botones flotantes: Volt (izq) + Reportar (der) -->
 <script>
-  import { onMount } from 'svelte';
   import { Bug, MessageCircle } from 'lucide-svelte';
 
-  // Número del bot de WhatsApp (configurable)
   const BOT_WHATSAPP = '528183589075'; // Volt bot
 
   let reporteAbierto = $state(false);
@@ -29,7 +27,6 @@
         viewport: `${window.innerWidth}x${window.innerHeight}`,
         timestamp: new Date().toISOString()
       };
-      // Enviar a WorkersAdmon API
       const resp = await fetch('https://worker.ecc-sa.com.mx/api/panel/reportes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -52,18 +49,21 @@
   }
 
   function abrirBot() {
-    window.open(`https://wa.me/${BOT_WHATSAPP}?text=Hola%20bot`, '_blank');
+    window.open(`https://wa.me/${BOT_WHATSAPP}?text=Hola%20Volt`, '_blank');
   }
 </script>
 
-<!-- Botón flotante izquierdo: Reportar -->
-<button class="fab fab--left" onclick={abrirReporte} aria-label="Reportar problema">
-  <Bug size={22} />
+<!-- Botón flotante izquierda: Volt (WhatsApp) -->
+<button class="fab fab--left fab--volt" onclick={abrirBot} aria-label="Abrir bot de WhatsApp">
+  <MessageCircle size={22} />
 </button>
 
-<!-- Botón flotante derecho: Bot de WhatsApp -->
-<button class="fab fab--right" onclick={abrirBot} aria-label="Abrir bot de WhatsApp">
-  <MessageCircle size={22} />
+<!-- Botón flotante derecha: Reportar -->
+<button class="fab fab--right fab--report" onclick={abrirReporte} aria-label="Reportar problema">
+  <svg class="siuu-icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none">
+    <path d="M12 2C10.3 2 9 3.3 9 5s1.3 3 3 3 3-1.3 3-3-1.3-3-3-3zm-1 7l-3 4v7h2v-5l2-2 2 2v5h2v-7l-3-4h-2z" />
+    <path d="M8 14l-2 6h2l1-4 1 4h2l-2-6H8zm8 0l-2 6h2l1-4 1 4h2l-2-6h-2z" opacity="0.7" />
+  </svg>
 </button>
 
 <!-- Modal de reporte -->
@@ -71,13 +71,8 @@
   <div class="report-overlay" onclick={cerrarReporte} role="dialog" aria-modal="true">
     <div class="report-modal" onclick={(e) => e.stopPropagation()}>
       <h3>Reportar problema</h3>
-      <p class="report-hint">Describe el problema que encontraste. Se capturará automáticamente la página actual.</p>
-      <textarea
-        bind:value={descripcion}
-        placeholder="Describe el problema..."
-        rows="4"
-        disabled={enviando}
-      ></textarea>
+      <p class="report-hint">Describe el problema que encontraste.</p>
+      <textarea bind:value={descripcion} placeholder="Describe el problema..." rows="4" disabled={enviando}></textarea>
       <div class="report-actions">
         <button class="btn btn--quiet" onclick={cerrarReporte} disabled={enviando}>Cancelar</button>
         <button class="btn btn--primary" onclick={enviarReporte} disabled={enviando || !descripcion.trim()}>
@@ -106,47 +101,28 @@
   }
   .fab:hover { transform: scale(1.08); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2); }
   .fab:active { transform: scale(0.95); }
-  .fab--left { left: 16px; background: #D70015; color: white; }
-  .fab--right { right: 16px; background: #25D366; color: white; }
-
+  .fab--volt { left: 16px; background: var(--color-success); color: white; }
+  .fab--report { right: 16px; background: var(--color-danger); color: white; }
   .report-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
+    position: fixed; inset: 0; z-index: 100;
     background: rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
+    display: flex; align-items: center; justify-content: center; padding: 16px;
   }
   .report-modal {
-    background: white;
-    border-radius: 16px;
-    padding: 24px;
-    max-width: 420px;
-    width: 100%;
+    background: white; border-radius: 16px; padding: 24px;
+    max-width: 420px; width: 100%;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
   }
   .report-modal h3 { margin: 0 0 8px; font-size: 18px; }
-  .report-hint { font-size: 13px; color: #666; margin: 0 0 16px; }
+  .report-hint { font-size: 13px; color: var(--color-text-muted); margin: 0 0 16px; }
   .report-modal textarea {
-    width: 100%;
-    min-height: 100px;
-    padding: 12px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 15px;
-    resize: vertical;
+    width: 100%; min-height: 100px; padding: 12px;
+    border: 1px solid var(--color-border); border-radius: 8px;
+    font-family: inherit; font-size: 15px; resize: vertical;
   }
-  .report-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-top: 16px;
-  }
+  .report-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
   .btn { padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-size: 15px; }
-  .btn--quiet { background: transparent; color: #666; }
-  .btn--primary { background: #0066CC; color: white; }
+  .btn--quiet { background: transparent; color: var(--color-text-muted); }
+  .btn--primary { background: var(--color-primary); color: white; }
   .btn--primary:disabled { opacity: 0.5; cursor: not-allowed; }
 </style>
