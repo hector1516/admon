@@ -30,7 +30,7 @@
       const resp = await fetch('https://worker.ecc-sa.com.mx/api/panel/reportes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
+        // credentials: 'include',  // quita credentials para evitar CORS issues
         body: JSON.stringify({
           app: 'admon',
           pagina: window.location.pathname,
@@ -38,11 +38,18 @@
           contexto: JSON.stringify(contexto)
         })
       });
-      if (!resp.ok) throw new Error('Error al enviar reporte');
+      if (!resp.ok) {
+        const errText = await resp.text().catch(() => '');
+        throw new Error(`HTTP ${resp.status}: ${errText || 'Error al enviar reporte'}`);
+      }
       cerrarReporte();
       alert('Reporte enviado. Gracias!');
     } catch (e) {
-      alert('No se pudo enviar el reporte: ' + (e.message || 'Error desconocido'));
+      // "Load failed" suele ser error de red/CORS
+      const msg = e.name === 'TypeError' && e.message.includes('Load failed')
+        ? 'Error de red/CORS. ¿El endpoint está accesible?'
+        : (e.message || 'Error desconocido');
+      alert('No se pudo enviar el reporte: ' + msg);
     } finally {
       enviando = false;
     }
@@ -105,24 +112,27 @@
   .fab--report { right: 16px; background: var(--color-danger); color: white; }
   .report-overlay {
     position: fixed; inset: 0; z-index: 100;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.7);
     display: flex; align-items: center; justify-content: center; padding: 16px;
   }
   .report-modal {
     background: white; border-radius: 16px; padding: 24px;
     max-width: 420px; width: 100%;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    color: #0f172a;
   }
-  .report-modal h3 { margin: 0 0 8px; font-size: 18px; }
-  .report-hint { font-size: 13px; color: var(--color-text-muted); margin: 0 0 16px; }
+  .report-modal h3 { margin: 0 0 8px; font-size: 18px; color: #0f172a; }
+  .report-hint { font-size: 13px; color: #475569; margin: 0 0 16px; }
   .report-modal textarea {
     width: 100%; min-height: 100px; padding: 12px;
-    border: 1px solid var(--color-border); border-radius: 8px;
+    border: 1px solid #cbd5e1; border-radius: 8px;
     font-family: inherit; font-size: 15px; resize: vertical;
+    color: #0f172a; background: white;
   }
+  .report-modal textarea::placeholder { color: #94a3b8; }
   .report-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
   .btn { padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-size: 15px; }
-  .btn--quiet { background: transparent; color: var(--color-text-muted); }
-  .btn--primary { background: var(--color-primary); color: white; }
+  .btn--quiet { background: transparent; color: #475569; }
+  .btn--primary { background: #ff6b00; color: white; }
   .btn--primary:disabled { opacity: 0.5; cursor: not-allowed; }
 </style>
