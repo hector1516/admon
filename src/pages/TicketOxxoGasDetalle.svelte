@@ -422,7 +422,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		position: absolute;
 		inset: 0 auto 0 0;
 		width: 4px;
-		background: linear-gradient(180deg, #ffae00, #0a84ff);
+		background: linear-gradient(180deg, var(--color-primary-light), #0a84ff);
 	}
 	.cron-header {
 		display: flex;
@@ -435,7 +435,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		font-size: 0.68rem;
 		font-weight: 800;
 		letter-spacing: 0.16em;
-		color: #ffae00;
+		color: var(--color-primary-light);
 	}
 	.cron-header h2 {
 		display: flex;
@@ -462,7 +462,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		background: rgba(255, 255, 255, 0.05);
 	}
 	.cron-estado.completo { color: #34c759; border-color: rgba(52, 199, 89, 0.4); background: rgba(52, 199, 89, 0.1); }
-	.cron-estado.usado { color: #ffae00; border-color: rgba(255, 174, 0, 0.4); background: rgba(255, 174, 0, 0.1); }
+	.cron-estado.usado { color: var(--color-primary-light); border-color: rgba(255, 174, 0, 0.4); background: rgba(255, 174, 0, 0.1); }
 
 	.cron-lista {
 		display: grid;
@@ -489,7 +489,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		width: 30px;
 		height: 30px;
 		border-radius: 50%;
-		color: #ffae00;
+		color: var(--color-primary-light);
 		background: rgba(255, 174, 0, 0.14);
 	}
 	.cron-info { display: flex; flex-direction: column; min-width: 0; gap: 0.12rem; }
