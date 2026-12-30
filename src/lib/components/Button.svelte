@@ -1,5 +1,9 @@
 <!-- Button.svelte — Botón reutilizable para todas las apps ECCSA -->
 <script lang="ts">
+	import { createEventDispatcher } from 'svelte';
+
+	const dispatch = createEventDispatcher();
+
 	interface Props {
 		variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
 		size?: 'sm' | 'md' | 'lg';
@@ -22,12 +26,17 @@
 		children,
 		...rest
 	}: Props = $props();
+
+	function handleClick(e: MouseEvent) {
+		onclick?.();
+		dispatch('click', e);
+	}
 </script>
 
 <button
 	class="shell-btn shell-btn-{variant} shell-btn-{size} {fullWidth ? 'shell-btn-full' : ''} {className}"
 	disabled={disabled || loading}
-	onclick={onclick}
+	onclick={handleClick}
 	{...rest}
 >
 	{#if loading}
