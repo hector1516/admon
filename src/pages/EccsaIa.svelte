@@ -1,6 +1,5 @@
 <script>
-	import BlurFade from '$lib/components/BlurFade.svelte';
-	import { Smartphone, Trash2 , ArrowLeft, ArrowRight } from 'lucide-svelte';
+	import { Smartphone, Trash2, ArrowUp, Zap, Package, Lightbulb, ClipboardList, Mail } from 'lucide-svelte';
 	import { isoLocal } from '$lib/fechas';
 
 	import { onMount, tick } from 'svelte';
@@ -8,9 +7,8 @@
 	import { auth } from '$lib/stores/auth.js';
 	import { api } from '$lib/api.js';
 	import { marked } from 'marked';
-import EmptyState from '$lib/components/EmptyState.svelte';
-import LoadingState from '$lib/components/LoadingState.svelte';
-import ErrorState from '$lib/components/ErrorState.svelte';
+	import LoadingState from '$lib/components/LoadingState.svelte';
+	import ErrorState from '$lib/components/ErrorState.svelte';
 
 	// ECCSA IA — chat de UNA SOLA conversación por usuario (estilo ChatGPT).
 	// Wobnimo: mascota 3D (Volt, robot LED) que reacciona al estado del chat.
@@ -28,13 +26,15 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	let messagesContainer = $state(null);
 	let mascotState = $state('idle'); // idle | thinking | speaking | celebrating | error
 	let mascotContainer = $state(null);
+	let textareaEl = $state(null);
+	let mascotInstance = null;
 
 	// Sugerencias iniciales (solo cuando la conversación está vacía)
 	const sugerencias = [
-		'📦 ¿Cuántas cotizaciones tenemos este mes?',
-		'💡 Sugiere claves SAT para un motor eléctrico',
-		'📋 Resumen de reportes de servicio de la semana',
-		'📧 Envíame una cotización por correo'
+		{ Icono: Package, texto: '¿Cuántas cotizaciones tenemos este mes?' },
+		{ Icono: Lightbulb, texto: 'Sugiere claves SAT para un motor eléctrico' },
+		{ Icono: ClipboardList, texto: 'Resumen de reportes de servicio de la semana' },
+		{ Icono: Mail, texto: 'Envíame una cotización por correo' }
 	];
 
 	// marked sin sanitizer propio: escapamos el HTML de entrada primero para que
@@ -67,6 +67,12 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		} finally {
 			loading = false;
 		}
+	}
+
+	async function cargar() {
+		loading = true;
+		error = '';
+		await abrirConversacion();
 	}
 
 	async function crearConversacion() {
@@ -110,6 +116,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		const texto = (textoLibre ?? nuevoMensaje).trim();
 		if (!texto || !conversacion || enviando) return;
 		nuevoMensaje = '';
+		if (textareaEl) textareaEl.style.height = 'auto';
 		enviando = true;
 		error = '';
 		mascotState = 'thinking';
@@ -160,9 +167,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		window.open(url, '_blank');
 	}
 
-function formatearFecha(fecha) {
+	function formatearFecha(fecha) {
 		if (!fecha) return '';
 		const d = new Date(fecha);
+		if (Number.isNaN(d.getTime())) return '';
 		const hoy = new Date();
 		const ayer = new Date(hoy);
 		ayer.setDate(ayer.getDate() - 1);
@@ -176,15 +184,10 @@ function formatearFecha(fecha) {
 			' ' + d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
 	}
 
-	// Configurar mascota Wobnimo
-	function setupMascot() {
-		if (!mascotContainer) return;
-		const el = mascotContainer.querySelector('wobnimo-mascot');
-		if (!el) return;
-		customElements.whenDefined('wobnimo-mascot').then(() => {
-			el.setAttribute('character', 'volt');
-			el.setAttribute('state', mascotState);
-		});
+	function ajustarAltura() {
+		if (!textareaEl) return;
+		textareaEl.style.height = 'auto';
+		textareaEl.style.height = Math.min(textareaEl.scrollHeight, 160) + 'px';
 	}
 
 	$effect(() => {
@@ -206,8 +209,6 @@ function formatearFecha(fecha) {
 		autoScroll();
 	});
 
-	let mascotInstance = null;
-
 	onMount(async () => {
 		if (!auth.isLoggedIn()) {
 			navigate('/login', { replace: true });
@@ -227,9 +228,6 @@ function formatearFecha(fecha) {
 				// Ocultar fallback emoji
 				const fallback = mascotContainer.querySelector('.mascot-fallback');
 				if (fallback) fallback.style.display = 'none';
-				console.log('Wobnimo Volt mounted successfully');
-			} else {
-				console.error('Wobnimo mount failed:', { mascotContainer: !!mascotContainer, volt: !!voltModule?.volt, mount: !!wobnimo?.mount });
 			}
 		} catch (e) {
 			console.error('Wobnimo load error:', e);
@@ -237,340 +235,672 @@ function formatearFecha(fecha) {
 	});
 </script>
 
-<BlurFade>
-<div class="chat-page">
-	<!-- Header del chat (estilo app de mensajería) -->
-	<header class="chat-header">
-
-		<div class="chat-title">
-			<div class="chat-avatar wobnimo-avatar" bind:this={mascotContainer}>
-			<span class="mascot-fallback">🤖</span>
-		</div>
-			<div class="chat-names">
-				<strong>ECCSA IA</strong>
-				<span class="chat-status">🟢 En línea · asistente de ECCSA Automation</span>
+<div class="volt-page">
+	<header class="volt-header">
+		<div class="volt-brand">
+			<div class="volt-avatar" bind:this={mascotContainer}>
+				<span class="mascot-fallback" aria-hidden="true"><Zap size={34} strokeWidth={2.2} /></span>
+			</div>
+			<div class="volt-brand-copy">
+				<div class="volt-name-row">
+					<h1>Volt</h1>
+					<span class="volt-online"><span class="volt-dot"></span>En línea</span>
+				</div>
+				<p>Asistente de ECCSA Automation</p>
 			</div>
 		</div>
-		<button class="btn-icon" on:click={borrarConversacion} title="Eliminar la conversación"><Trash2 size={16} /></button>
+		<button
+			type="button"
+			class="volt-clear"
+			onclick={borrarConversacion}
+			title="Eliminar la conversación y empezar de cero"
+			aria-label="Eliminar la conversación y empezar de cero"
+		>
+			<Trash2 size={16} />
+			<span>Limpiar conversación</span>
+		</button>
 	</header>
 
 	{#if error}
-		<div class="chat-error">{error}</div>
+		<div class="volt-error" role="alert">{error}</div>
 	{/if}
 
-	<!-- Mensajes -->
-	<div class="chat-messages" bind:this={messagesContainer}>
-		{#if loading}
-		<LoadingState message="Cargando..." />
-	{:else if error}
-		<ErrorState message={error} onRetry={cargar} />
-	{:else if mensajes.length === 0}
-			<div class="message assistant">
-				<div class="message-bubble">
-					<div class="msg-avatar">🤖</div>
-					<div class="msg-body">
-						<div class="chat-sender-label">ECCSA IA</div>
-						<div class="msg-content">
-							¡Hola! Soy <b>ECCSA IA</b>, tu asistente virtual de <b>ECCSA Automation</b>.<br /><br />
-							Tengo acceso a la base de datos para ayudarte con:<br />
-							• 📦 Cotizaciones y partidas de materiales<br />
-							• 📋 Reportes de servicio técnico<br />
-							• 👥 Clientes, tickets y kilómetros<br /><br />
-							También puedo <b>sugerir claves SAT</b> y <b>enviar PDFs por correo</b>.
-							¿En qué puedo ayudarte hoy?
+	<main class="volt-chat" class:is-empty={!loading && !error && mensajes.length === 0} bind:this={messagesContainer} aria-live="polite">
+		<div class="volt-feed">
+			{#if loading}
+				<div class="volt-state">
+					<LoadingState message="Preparando a Volt..." />
+				</div>
+			{:else if error}
+				<div class="volt-state">
+					<ErrorState message={error} onRetry={cargar} />
+				</div>
+			{:else if mensajes.length === 0}
+				<section class="volt-welcome">
+					<div class="welcome-copy">
+						<h2>¿En qué puedo ayudarte?</h2>
+						<p>Volt consulta tus cotizaciones, reportes, clientes y tickets de ECCSA. Pregúntale con tus palabras.</p>
+					</div>
+					<div class="suggestion-grid">
+						{#each sugerencias as s}
+							{@const Icono = s.Icono}
+							<button type="button" class="suggestion-card" onclick={() => enviarMensaje(s.texto)}>
+								<span class="suggestion-icon" aria-hidden="true">
+									<Icono size={18} />
+								</span>
+								<span class="suggestion-text">{s.texto}</span>
+							</button>
+						{/each}
+					</div>
+				</section>
+			{:else}
+				{#each mensajes as m (m.Id)}
+					{@const esIA = m.Role === 'model' || m.Role === 'assistant'}
+					<div class="message" class:user={!esIA} class:assistant={esIA}>
+						{#if esIA}
+							<div class="msg-avatar" aria-hidden="true"><Zap size={16} strokeWidth={2.2} /></div>
+						{/if}
+						<div class="message-bubble">
+							{#if esIA}
+								<div class="msg-meta"><span class="msg-sender">Volt</span></div>
+								<div class="msg-content md">{@html renderMd(m.Contenido)}</div>
+							{:else}
+								<div class="msg-content">{m.Contenido}</div>
+							{/if}
+							<div class="msg-footer">
+								{#if esIA}
+									<button
+										type="button"
+										class="btn-wa-share"
+										onclick={() => compartirWhatsApp(m.Contenido)}
+										title="Compartir por WhatsApp"
+									>
+										<Smartphone size={14} /> WhatsApp
+									</button>
+								{/if}
+								<span class="msg-time">{formatearFecha(m.FechaRegistro)}</span>
+							</div>
 						</div>
 					</div>
-				</div>
-				<div class="sugerencias">
-					{#each sugerencias as s}
-						<button class="chip-sug" on:click={() => enviarMensaje(s.replace(/^\S+\s/, ''))}>{s}</button>
-					{/each}
-				</div>
-			</div>
-		{:else}
-			{#each mensajes as m (m.Id)}
-				{@const esIA = m.Role === 'model' || m.Role === 'assistant'}
-				<div class="message" class:user={!esIA} class:assistant={esIA}>
-					{#if esIA}
-						<div class="msg-avatar">🤖</div>
-					{/if}
-					<div class="message-bubble">
-						{#if esIA}
-							<div class="chat-sender-label">ECCSA IA</div>
-							<div class="msg-content md">{@html renderMd(m.Contenido)}</div>
-						{:else}
-							<div class="msg-content">{m.Contenido}</div>
-						{/if}
-						{#if esIA}
-							<button class="btn-wa-share" on:click={() => compartirWhatsApp(m.Contenido)} title="Compartir por WhatsApp">
-								<Smartphone size={16} /> WhatsApp
-							</button>
-						{/if}
-						<div class="msg-time">{formatearFecha(m.FechaRegistro)}</div>
+				{/each}
+				{#if enviando}
+					<div class="message assistant typing">
+						<div class="msg-avatar" aria-hidden="true"><Zap size={16} strokeWidth={2.2} /></div>
+						<div class="message-bubble">
+							<div class="msg-meta"><span class="msg-sender">Volt</span></div>
+							<div class="msg-typing" aria-label="Volt está escribiendo">
+								<span></span><span></span><span></span>
+							</div>
+						</div>
 					</div>
-				</div>
-			{/each}
-			{#if enviando}
-				<div class="message assistant typing">
-					<div class="msg-avatar">🤖</div>
-					<div class="message-bubble">
-						<div class="msg-typing"><span></span><span></span><span></span></div>
-					</div>
-				</div>
+				{/if}
 			{/if}
-		{/if}
-	</div>
+		</div>
+	</main>
 
-	<!-- Caja de entrada -->
-	<footer class="chat-input">
-		<form on:submit={(e) => { e.preventDefault(); enviarMensaje(); }}>
-			<div class="input-wrapper">
-				<textarea
-					bind:value={nuevoMensaje}
-					placeholder="Escribe tu pregunta a ECCSA IA… (Enter envía, Shift+Enter salto de línea)"
-					rows={1}
-					on:keydown={(e) => {
-						if (e.key === 'Enter' && !e.shiftKey) {
-							e.preventDefault();
-							enviarMensaje();
-						}
-					}}
-					disabled={enviando || !conversacion}
-				></textarea>
-				<button type="submit" class="btn-send" disabled={!nuevoMensaje.trim() || enviando || !conversacion} title="Enviar"><ArrowRight size={16} /></button>
-			</div>
+	<footer class="volt-composer-wrap">
+		<form class="composer" onsubmit={(e) => { e.preventDefault(); enviarMensaje(); }}>
+			<textarea
+				bind:this={textareaEl}
+				bind:value={nuevoMensaje}
+				placeholder="Pregúntale a Volt..."
+				rows={1}
+				aria-label="Mensaje para Volt"
+				oninput={ajustarAltura}
+				onkeydown={(e) => {
+					if (e.key === 'Enter' && !e.shiftKey) {
+						e.preventDefault();
+						enviarMensaje();
+					}
+				}}
+				disabled={enviando || !conversacion}
+			></textarea>
+			<button
+				type="submit"
+				class="send-btn"
+				disabled={!nuevoMensaje.trim() || enviando || !conversacion}
+				title="Enviar"
+				aria-label="Enviar mensaje"
+			>
+				<ArrowUp size={19} strokeWidth={2.4} />
+			</button>
 		</form>
-		<div class="input-hint">ECCSA IA puede cometer errores; verifica los datos importantes.</div>
+		<p class="composer-hint">Volt puede cometer errores; verifica los datos importantes.</p>
 	</footer>
 </div>
-</BlurFade>
 
 <style>
-	.chat-page {
-		display: flex;
-		flex-direction: column;
-		/* Autoajuste a la pantalla COMPLETA: la página vive dentro de
-		   .shell-below-banner, que ya empuja el contenido var(--banner-h) hacia
-		   abajo por el banner fijo. Con height:100vh el total quedaba
-		   100vh + banner = más alto que la pantalla (se desbordaba en móvil).
-		   Se resta el banner y se usa dvh (viewport dinámico) para que la
-		   barra del navegador móvil no inflen la altura. */
+	.volt-page {
+		position: relative;
+		z-index: 1;
 		height: calc(100vh - var(--banner-h));
 		height: calc(100dvh - var(--banner-h));
-		background: var(--color-background);
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		color: var(--color-text);
+		background:
+			radial-gradient(ellipse 80% 42% at 50% -8%, rgba(255, 107, 0, 0.19), transparent 68%),
+			linear-gradient(180deg, var(--color-bg) 0%, var(--color-ink) 100%);
 	}
 
-	/* Header */
-	.chat-header {
+	/* Cabecera: Volt como presencia principal, igual que el branding de Muse. */
+	.volt-header {
+		position: relative;
 		display: flex;
 		align-items: center;
-		gap: 0.6rem;
-		padding: 0.7rem 0.9rem;
-		background: var(--color-surface);
-		border-bottom: 1px solid var(--color-border);
+		justify-content: center;
 		flex-shrink: 0;
+		width: 100%;
+		max-width: 1040px;
+		margin: 0 auto;
+		padding: 1rem 1.1rem 0.85rem;
 	}
-	.btn-icon {
-		background: transparent;
-		border: none;
-		color: var(--color-text);
-		font-size: var(--font-size-base);
-		cursor: pointer;
-		padding: 0.35rem 0.5rem;
-		border-radius: 8px;
-		transition: background 0.1s;
+	.volt-brand {
+		display: flex;
+		align-items: center;
+		gap: 0.85rem;
+		min-width: 0;
 	}
-	.btn-icon:hover { background: rgba(255, 255, 255, 0.06); }
-	.chat-title { display: flex; align-items: center; gap: 0.55rem; flex: 1; min-width: 0; }
-	.chat-avatar {
-		width: 36px; height: 36px; border-radius: 50%;
-		background: rgba(255, 107, 0, 0.15);
-		display: flex; align-items: center; justify-content: center;
-		font-size: var(--font-size-lg); flex-shrink: 0;
-	}
-	.wobnimo-avatar {
-		width: 120px; height: 120px;
-		background: rgba(255, 107, 0, 0.1);
-		border: 2px solid rgba(255, 107, 0, 0.3);
-		border-radius: 12px;
-		overflow: visible;
+	.volt-avatar {
+		position: relative;
+		width: 76px;
+		height: 76px;
+		border-radius: 22px;
 		flex-shrink: 0;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		position: relative;
+		overflow: hidden;
+		background: radial-gradient(circle at 50% 28%, rgba(255, 174, 0, 0.26), rgba(255, 107, 0, 0.08) 55%, rgba(15, 23, 42, 0.55));
+		border: 1px solid rgba(255, 174, 0, 0.28);
+		box-shadow: 0 0 42px rgba(255, 107, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 	}
-	.wobnimo-avatar wobnimo-mascot {
-		width: 120px;
-		height: 120px;
+	.volt-avatar :global(wobnimo-mascot),
+	.volt-avatar :global(canvas) {
+		width: 100% !important;
+		height: 100% !important;
 		display: block;
 	}
-	.chat-names { display: flex; flex-direction: column; min-width: 0; }
-	.chat-names strong { font-size: var(--font-size-base); line-height: 1.2; }
-	.chat-status { font-size: var(--font-size-2xs); color: var(--color-text-muted); }
+	.mascot-fallback {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		color: var(--color-primary-light);
+	}
+	.volt-brand-copy {
+		min-width: 0;
+	}
+	.volt-name-row {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+	}
+	.volt-brand-copy h1 {
+		margin: 0;
+		font-size: 1.35rem;
+		font-weight: 700;
+		line-height: 1.1;
+		letter-spacing: -0.02em;
+		color: var(--color-text-strong);
+	}
+	.volt-online {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		padding: 0.14rem 0.45rem;
+		border-radius: 999px;
+		border: 1px solid rgba(34, 197, 94, 0.18);
+		background: rgba(34, 197, 94, 0.09);
+		color: var(--color-success-light);
+		font-size: 0.63rem;
+		font-weight: 600;
+		line-height: 1.25;
+		white-space: nowrap;
+	}
+	.volt-dot {
+		width: 5px;
+		height: 5px;
+		border-radius: 50%;
+		background: var(--color-success);
+		box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+	}
+	.volt-brand-copy p {
+		margin: 0.28rem 0 0;
+		font-size: 0.78rem;
+		line-height: 1.3;
+		color: var(--color-text-muted);
+	}
+	.volt-clear {
+		position: absolute;
+		right: 1.1rem;
+		top: 50%;
+		transform: translateY(-50%);
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.45rem 0.65rem;
+		border: 1px solid rgba(148, 163, 184, 0.16);
+		border-radius: 10px;
+		background: rgba(30, 41, 59, 0.45);
+		color: var(--color-text-muted);
+		font: inherit;
+		font-size: 0.75rem;
+		font-weight: 500;
+		cursor: pointer;
+		transition: color 0.16s, border-color 0.16s, background 0.16s;
+	}
+	.volt-clear:hover {
+		color: var(--color-text);
+		border-color: rgba(248, 113, 113, 0.35);
+		background: rgba(239, 68, 68, 0.08);
+	}
 
-	.chat-error {
+	.volt-error {
+		flex-shrink: 0;
 		padding: 0.5rem 1rem;
 		background: rgba(239, 68, 68, 0.12);
-		color: var(--color-danger);
-		font-size: var(--font-size-xs);
+		border-top: 1px solid rgba(239, 68, 68, 0.16);
+		border-bottom: 1px solid rgba(239, 68, 68, 0.16);
+		color: var(--color-danger-light);
+		font-size: 0.78rem;
 		text-align: center;
-		flex-shrink: 0;
 	}
 
-	/* Mensajes */
-	.chat-messages {
+	/* Área de conversación: lienzo limpio y centrado. */
+	.volt-chat {
 		flex: 1;
+		min-height: 0;
 		overflow-y: auto;
-		padding: 1.1rem 1rem 0.5rem;
+		padding: 0.35rem 1.1rem 0.75rem;
+		scrollbar-width: thin;
+		scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+	}
+	.volt-feed {
 		display: flex;
 		flex-direction: column;
-		gap: 0.9rem;
+		gap: 1rem;
+		width: 100%;
+		max-width: 880px;
+		min-height: 100%;
+		margin: 0 auto;
 	}
-	.chat-loading { text-align: center; color: var(--color-text-muted); padding: 3rem 1rem; }
+	.volt-chat.is-empty .volt-feed {
+		justify-content: center;
+		padding-bottom: 1.5rem;
+	}
+	.volt-state {
+		padding: 1.5rem 0;
+	}
 
-	.message { display: flex; width: 100%; animation: fadeIn 0.18s ease; gap: 0.5rem; }
+	/* Estado inicial: saludo y sugerencias en tarjetas. */
+	.volt-welcome {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 1.3rem;
+		padding: clamp(1.2rem, 4vh, 3rem) 0 1rem;
+		text-align: center;
+	}
+	.welcome-copy h2 {
+		margin: 0;
+		font-size: clamp(1.55rem, 3vw, 2.05rem);
+		font-weight: 600;
+		line-height: 1.15;
+		letter-spacing: -0.025em;
+		color: var(--color-text-strong);
+	}
+	.welcome-copy p {
+		max-width: 480px;
+		margin: 0.55rem auto 0;
+		font-size: 0.9rem;
+		line-height: 1.55;
+		color: var(--color-text-muted);
+	}
+	.suggestion-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.65rem;
+		width: 100%;
+		max-width: 740px;
+		text-align: left;
+	}
+	.suggestion-card {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.7rem;
+		padding: 0.85rem 0.9rem;
+		border: 1px solid rgba(148, 163, 184, 0.16);
+		border-radius: 14px;
+		background: rgba(30, 41, 59, 0.55);
+		color: var(--color-text-soft);
+		font: inherit;
+		font-size: 0.82rem;
+		line-height: 1.4;
+		text-align: left;
+		cursor: pointer;
+		transition: border-color 0.16s, background 0.16s, transform 0.16s;
+	}
+	.suggestion-card:hover {
+		border-color: rgba(255, 107, 0, 0.45);
+		background: rgba(255, 107, 0, 0.08);
+		transform: translateY(-1px);
+	}
+	.suggestion-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
+		border-radius: 10px;
+		flex-shrink: 0;
+		background: rgba(255, 107, 0, 0.12);
+		color: var(--color-primary-light);
+	}
+	.suggestion-text {
+		padding-top: 0.28rem;
+	}
+
+	/* Mensajes. */
+	.message {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.55rem;
+		width: 100%;
+		animation: messageIn 0.22s ease both;
+	}
 	.message.user { justify-content: flex-end; }
 	.message.assistant { justify-content: flex-start; }
-	@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-	.msg-avatar {
-		width: 30px; height: 30px; border-radius: 50%;
-		background: rgba(255, 107, 0, 0.15);
-		display: flex; align-items: center; justify-content: center;
-		font-size: var(--font-size-base); flex-shrink: 0; margin-top: 0.2rem;
+	@keyframes messageIn {
+		from { opacity: 0; transform: translateY(5px); }
+		to { opacity: 1; transform: translateY(0); }
 	}
-
+	.msg-avatar {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 32px;
+		height: 32px;
+		margin-top: 0.1rem;
+		border-radius: 10px;
+		flex-shrink: 0;
+		background: rgba(255, 107, 0, 0.11);
+		border: 1px solid rgba(255, 107, 0, 0.22);
+		color: var(--color-primary-light);
+	}
 	.message-bubble {
-		max-width: min(78%, 720px);
-		padding: 0.7rem 0.95rem;
-		border-radius: 16px;
 		display: flex;
 		flex-direction: column;
-		gap: 0.2rem;
-	}
-	.message.user .message-bubble {
-		background: var(--color-primary);
-		color: var(--color-white);
-		border-bottom-right-radius: 4px;
+		gap: 0.35rem;
+		max-width: min(78%, 700px);
 	}
 	.message.assistant .message-bubble {
-		background: var(--color-surface);
-		border: 1px solid var(--color-border);
-		color: var(--color-text);
-		border-bottom-left-radius: 4px;
+		padding: 0.8rem 1rem 0.65rem;
+		border: 1px solid rgba(148, 163, 184, 0.14);
+		border-radius: 16px 16px 16px 6px;
+		background: rgba(30, 41, 59, 0.64);
 	}
-	.message.typing .message-bubble { padding: 0.8rem 1rem; }
-
-	.chat-sender-label { font-size: var(--font-size-2xs); color: var(--color-text-muted); font-weight: 700; letter-spacing: 0.02em; }
-	.msg-content { line-height: 1.55; white-space: pre-wrap; word-wrap: break-word; }
-	/* Respuestas de la IA en Markdown (tablas, listas, negritas) */
+	.message.user .message-bubble {
+		padding: 0.7rem 0.95rem 0.55rem;
+		border: 1px solid rgba(255, 107, 0, 0.3);
+		border-radius: 16px 16px 6px 16px;
+		background: linear-gradient(135deg, rgba(255, 107, 0, 0.18), rgba(255, 174, 0, 0.08));
+		color: var(--color-text-strong);
+	}
+	.msg-meta {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+	.msg-sender {
+		color: var(--color-primary-light);
+		font-size: 0.7rem;
+		font-weight: 600;
+		letter-spacing: 0.01em;
+	}
+	.msg-content {
+		font-size: 0.92rem;
+		line-height: 1.6;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
 	.msg-content.md { white-space: normal; }
+	.msg-content.md :global(p) { margin: 0.35rem 0; }
+	.msg-content.md :global(p:first-child) { margin-top: 0; }
+	.msg-content.md :global(p:last-child) { margin-bottom: 0; }
+	.msg-content.md :global(strong) { color: var(--color-text-strong); }
+	.msg-content.md :global(h1),
+	.msg-content.md :global(h2),
+	.msg-content.md :global(h3),
+	.msg-content.md :global(h4) {
+		margin: 0.8rem 0 0.35rem;
+		font-weight: 600;
+		line-height: 1.25;
+		color: var(--color-text-strong);
+	}
+	.msg-content.md :global(h1) { font-size: 1.15rem; }
+	.msg-content.md :global(h2) { font-size: 1.05rem; }
+	.msg-content.md :global(h3),
+	.msg-content.md :global(h4) { font-size: 0.95rem; }
 	.msg-content.md :global(table) {
-		border-collapse: collapse;
-		margin: 0.5rem 0;
-		font-size: 0.82rem;
-		width: 100%;
 		display: block;
+		width: 100%;
+		margin: 0.5rem 0;
+		border-collapse: collapse;
 		overflow-x: auto;
+		font-size: 0.82rem;
 	}
 	.msg-content.md :global(th),
 	.msg-content.md :global(td) {
-		border: 1px solid var(--color-border);
 		padding: 0.3rem 0.55rem;
+		border: 1px solid rgba(148, 163, 184, 0.2);
 		text-align: left;
 	}
 	.msg-content.md :global(th) { background: rgba(255, 255, 255, 0.05); }
 	.msg-content.md :global(ul),
 	.msg-content.md :global(ol) { margin: 0.4rem 0; padding-left: 1.2rem; }
-	.msg-content.md :global(p) { margin: 0.35rem 0; }
 	.msg-content.md :global(code) {
-		background: rgba(255, 255, 255, 0.08);
 		padding: 0.1rem 0.3rem;
 		border-radius: 4px;
+		background: rgba(255, 255, 255, 0.08);
 		font-size: 0.85em;
 	}
 	.msg-content.md :global(pre) {
-		background: rgba(0, 0, 0, 0.35);
 		padding: 0.6rem 0.75rem;
 		border-radius: 8px;
+		background: rgba(0, 0, 0, 0.35);
 		overflow-x: auto;
 	}
-	.msg-content.md :global(pre code) { background: transparent; padding: 0; }
-
-	.msg-time { font-size: 0.62rem; opacity: 0.55; text-align: right; margin-top: 0.25rem; }
-	.btn-wa-share { margin-top: 0.4rem; padding: 0.3rem 0.7rem; font-size: var(--font-size-2xs); border-radius: 8px; border: 1px solid rgba(37,211,102,0.3); background: rgba(37,211,102,0.1); color: #25D366; cursor: pointer; font-family: inherit; font-weight: 600; transition: all 0.15s; display: inline-block; }
-	.btn-wa-share:hover { background: rgba(37,211,102,0.2); }
-	.message.user .msg-time { color: rgba(255, 255, 255, 0.8); }
-
-	.msg-typing { display: flex; gap: 4px; padding: 0.2rem 0.1rem; }
+	.msg-content.md :global(pre code) { padding: 0; background: transparent; }
+	.msg-content.md :global(blockquote) {
+		margin: 0.5rem 0;
+		padding-left: 0.75rem;
+		border-left: 2px solid rgba(255, 107, 0, 0.45);
+		color: var(--color-text-muted);
+	}
+	.msg-content.md :global(a) { color: var(--color-primary-light); }
+	.msg-footer {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		margin-top: 0.1rem;
+	}
+	.message.user .msg-footer { justify-content: flex-end; }
+	.msg-time {
+		margin-left: auto;
+		color: var(--color-text-dim);
+		font-size: 0.65rem;
+		line-height: 1.2;
+		white-space: nowrap;
+	}
+	.message.user .msg-time { color: rgba(248, 250, 252, 0.55); }
+	.btn-wa-share {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		padding: 0.22rem 0.5rem;
+		border: 1px solid rgba(37, 211, 102, 0.25);
+		border-radius: 8px;
+		background: transparent;
+		color: var(--color-success-light);
+		font: inherit;
+		font-size: 0.68rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition: background 0.15s, border-color 0.15s;
+	}
+	.btn-wa-share:hover {
+		background: rgba(37, 211, 102, 0.1);
+		border-color: rgba(37, 211, 102, 0.4);
+	}
+	.msg-typing {
+		display: flex;
+		gap: 4px;
+		padding: 0.2rem 0.1rem;
+	}
 	.msg-typing span {
-		width: 7px; height: 7px; background: var(--color-text-muted); border-radius: 50%;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--color-text-muted);
 		animation: typing 1.4s infinite ease-in-out;
 	}
 	.msg-typing span:nth-child(2) { animation-delay: 0.2s; }
 	.msg-typing span:nth-child(3) { animation-delay: 0.4s; }
-	@keyframes typing { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
-
-	/* Sugerencias iniciales */
-	.sugerencias { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.6rem; max-width: min(78%, 720px); }
-	.chip-sug {
-		background: transparent;
-		border: 1px solid var(--color-border);
-		color: var(--color-text);
-		border-radius: 999px;
-		padding: 0.4rem 0.8rem;
-		font-size: var(--font-size-xs);
-		cursor: pointer;
-		font-family: inherit;
-		transition: all 0.12s;
+	@keyframes typing {
+		0%, 60%, 100% { transform: translateY(0); }
+		30% { transform: translateY(-5px); }
 	}
-	.chip-sug:hover { border-color: var(--color-primary); background: rgba(255, 107, 0, 0.1); }
 
-	/* Entrada */
-	.chat-input {
-		padding: 0.7rem 1rem 0.55rem;
-		background: var(--color-surface);
-		border-top: 1px solid var(--color-border);
+	/* Entrada: compositor flotante al fondo. */
+	.volt-composer-wrap {
 		flex-shrink: 0;
+		padding: 0.55rem 1.1rem calc(0.65rem + env(safe-area-inset-bottom));
+		background: linear-gradient(180deg, rgba(5, 8, 16, 0) 0%, rgba(5, 8, 16, 0.88) 28%, var(--color-ink) 100%);
 	}
-	.input-wrapper { display: flex; gap: 0.5rem; align-items: flex-end; }
-	.input-wrapper textarea {
+	.composer {
+		display: flex;
+		align-items: flex-end;
+		gap: 0.55rem;
+		width: 100%;
+		max-width: 880px;
+		margin: 0 auto;
+		padding: 0.45rem 0.5rem 0.45rem 1rem;
+		border: 1px solid rgba(148, 163, 184, 0.22);
+		border-radius: 22px;
+		background: rgba(30, 41, 59, 0.9);
+		box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+		transition: border-color 0.16s, box-shadow 0.16s;
+	}
+	.composer:focus-within {
+		border-color: rgba(255, 107, 0, 0.65);
+		box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25), 0 0 0 3px rgba(255, 107, 0, 0.12);
+	}
+	.composer textarea {
 		flex: 1;
-		min-height: 46px;
+		min-width: 0;
+		min-height: 32px;
 		max-height: 160px;
-		padding: 0.75rem 1rem;
-		border: 1px solid var(--color-border);
-		border-radius: 23px;
-		background: var(--color-background);
+		padding: 0.48rem 0;
+		border: 0;
+		outline: none;
+		background: transparent;
 		color: var(--color-text);
-		font-family: inherit;
-		font-size: var(--font-size-base);
-		line-height: 1.45;
+		font: inherit;
+		font-size: 0.92rem;
+		line-height: 1.5;
 		resize: none;
-		transition: border-color 0.15s;
 	}
-	.input-wrapper textarea:focus { outline: none; border-color: var(--color-primary); }
-	.input-wrapper textarea::placeholder { color: var(--color-text-muted); }
-	.btn-send {
-		width: 46px; height: 46px;
-		border-radius: 50%;
-		background: var(--color-primary);
-		color: var(--color-white);
-		border: none;
-		cursor: pointer;
-		display: flex; align-items: center; justify-content: center;
-		font-size: var(--font-size-lg);
-		transition: transform 0.1s, background 0.15s;
+	.composer textarea::placeholder { color: var(--color-text-dim); }
+	.composer textarea:disabled { opacity: 0.55; cursor: not-allowed; }
+	.send-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
 		flex-shrink: 0;
+		border: 0;
+		border-radius: 14px;
+		background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+		color: var(--color-white);
+		cursor: pointer;
+		box-shadow: 0 6px 18px rgba(255, 107, 0, 0.24);
+		transition: transform 0.12s, filter 0.15s, opacity 0.15s;
 	}
-	.btn-send:hover:not(:disabled) { background: var(--color-primary-light); transform: scale(1.05); }
-	.btn-send:disabled { opacity: 0.4; cursor: not-allowed; }
-	.input-hint { text-align: center; font-size: 0.63rem; color: var(--color-text-muted); margin-top: 0.4rem; }
+	.send-btn:hover:not(:disabled) {
+		filter: brightness(1.06);
+		transform: translateY(-1px);
+	}
+	.send-btn:active:not(:disabled) { transform: scale(0.96); }
+	.send-btn:disabled {
+		opacity: 0.35;
+		cursor: not-allowed;
+		box-shadow: none;
+	}
+	.composer-hint {
+		max-width: 880px;
+		margin: 0.45rem auto 0;
+		text-align: center;
+		font-size: 0.63rem;
+		line-height: 1.3;
+		color: var(--color-text-dim);
+	}
 
-	/* Móvil */
-	@media (max-width: 640px) {
-		.message-bubble { max-width: 86%; }
-		.sugerencias { max-width: 100%; }
+	.volt-clear:focus-visible,
+	.suggestion-card:focus-visible,
+	.send-btn:focus-visible,
+	.btn-wa-share:focus-visible {
+		outline: 2px solid var(--color-primary-light);
+		outline-offset: 2px;
+	}
+
+	@media (max-width: 700px) {
+		.volt-header {
+			justify-content: flex-start;
+			padding: 0.7rem 0.9rem 0.65rem;
+		}
+		.volt-brand { gap: 0.65rem; }
+		.volt-avatar {
+			width: 60px;
+			height: 60px;
+			border-radius: 18px;
+		}
+		.volt-brand-copy h1 { font-size: 1.15rem; }
+		.volt-brand-copy p {
+			max-width: 190px;
+			font-size: 0.7rem;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		.volt-online { display: none; }
+		.volt-clear { right: 0.85rem; padding: 0.45rem; }
+		.volt-clear span { display: none; }
+		.volt-chat { padding: 0.25rem 0.8rem 0.55rem; }
+		.volt-welcome {
+			gap: 1rem;
+			padding-top: 0.9rem;
+		}
+		.welcome-copy h2 { font-size: 1.5rem; }
+		.suggestion-grid { grid-template-columns: 1fr; }
+		.message-bubble { max-width: 88%; }
+		.volt-composer-wrap { padding: 0.45rem 0.75rem calc(0.55rem + env(safe-area-inset-bottom)); }
+		.composer {
+			border-radius: 18px;
+			padding-left: 0.85rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.message { animation: none; }
+		.msg-typing span { animation: none; }
+		.suggestion-card,
+		.volt-clear,
+		.send-btn,
+		.btn-wa-share,
+		.composer { transition: none; }
 	}
 </style>
