@@ -448,7 +448,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 						id="ud-foto"
 						type="file"
 						accept="image/jpeg,image/png,image/webp,image/gif"
-						on:change={onElegirFoto}
+						onchange={onElegirFoto}
 						disabled={busyFoto}
 					/>
 					{#if errFoto}<div class="msg err" style="margin-top: 0.5rem;">{errFoto}</div>{/if}
@@ -478,7 +478,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 				</p>
 				<div class="ficha-row">
 					<code class="ficha-url">{fichaUrl}</code>
-					<button class="btn btn-sm" on:click={copiarFicha}>
+					<button class="btn btn-sm" onclick={copiarFicha}>
 						{#if copiado}<Check size={16} /> Copiado{:else}<ClipboardList size={16} /> Copiar{/if}
 					</button>
 				</div>
@@ -553,7 +553,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 						maxlength="15"
 						placeholder="Ej: 8121234567 o 52 81 2123 4567"
 						bind:value={whatsapp}
-						on:blur={revisarWhatsapp}
+						onblur={revisarWhatsapp}
 						aria-invalid={errWhatsapp ? 'true' : 'false'}
 					/>
 					<p class="hint campo-hint">10 dígitos o el número con 52. Se guarda solo dígitos.</p>
@@ -617,7 +617,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 			{#if errMac}<div class="msg err">{errMac}</div>{/if}
 			{#if msgMac}<div class="msg ok">{msgMac}</div>{/if}
 
-			<Button variant="secondary" fullWidth on:click={guardarMac} disabled={busyMac}>
+			<Button variant="secondary" fullWidth onclick={guardarMac} disabled={busyMac}>
 				{#if busyMac}Guardando…{:else}<Save size={16} /> {macTel.trim() ? 'Guardar MAC' : 'Desvincular teléfono'}{/if}
 			</Button>
 		</Card>
@@ -643,13 +643,13 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 			<div class="msg ok">{msg}</div>
 		{/if}
 
-		<Button variant="primary" fullWidth on:click={guardar} disabled={busy}>
+		<Button variant="primary" fullWidth onclick={guardar} disabled={busy}>
 			{#if busy}Guardando…{:else}<Save size={16} /> Guardar cambios{/if}
 		</Button>
 		{#if isSelf}
 			<p class="hint" style="margin-top: 0.75rem;">ℹ️ No puedes eliminar tu propia cuenta desde aquí.</p>
 		{:else}
-			<Button variant="danger" fullWidth style="margin-top: 0.5rem;" on:click={eliminar} disabled={busy}>
+			<Button variant="danger" fullWidth style="margin-top: 0.5rem;" onclick={eliminar} disabled={busy}>
 				<Siren size={16} /> Eliminar usuario
 			</Button>
 		{/if}
