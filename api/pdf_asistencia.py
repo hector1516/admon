@@ -444,6 +444,8 @@ def build_asistencia_semanal_pdf(data):
                     f"<b>{_esc(entrada)}</b><br/>"
                     f"<font size='6.6' color='{segundo_color}'>{_esc(segunda)}</font>"
                 )
+                if d.get("tiene_reporte"):
+                    celda_html += "<br/><font size='5.8' color='#C2410C'><b>Reporte</b></font>"
                 estilos_filas.append(("BACKGROUND", (col_idx, idx), (col_idx, idx), C_GREEN_BG))
             elif float(d.get("horas") or 0) > 0:
                 celda_html = (
@@ -587,20 +589,24 @@ def build_asistencia_mensual_pdf(data):
             fecha_html = f"<b>{_esc(fecha_txt)}</b>"
         eventos = int(d.get("eventos") or 0)
         horas_txt = _fmt_horas(d.get("horas"))
+        tiene_reporte = bool(d.get("tiene_reporte"))
         if eventos:
             entrada = d.get("entrada") or "—"
             salida = d.get("salida") or "—"
             estado = d.get("estado") or "CON_REGISTRO"
-            if estado == "EN_SITIO":
+            if tiene_reporte:
+                estado_txt = "Con registro + reporte"
+                estado_color = "#C2410C"
+            elif estado == "EN_SITIO":
                 estado_txt = "En sitio"
                 estado_color = "#15803D"
             else:
                 estado_txt = "Con registro"
                 estado_color = "#15803D"
-        elif float(d.get("horas") or 0) > 0:
+        elif tiene_reporte or float(d.get("horas") or 0) > 0:
             entrada = "—"
             salida = "—"
-            estado_txt = "Solo reporte"
+            estado_txt = "Reporte"
             estado_color = "#C2410C"
         else:
             entrada = "—"

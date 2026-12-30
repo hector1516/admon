@@ -270,7 +270,10 @@
 										{:else}
 											<span class="hora-salida sin-salida">Sin salida</span>
 										{/if}
-									{:else if (d.horas || 0) > 0}
+										{#if d.tiene_reporte}
+											<span class="reporte-tag">Reporte</span>
+										{/if}
+									{:else if d.tiene_reporte || (d.horas || 0) > 0}
 										<span class="hora-entrada">Reporte</span>
 										<span class="hora-salida">{formatHoras(d.horas)}</span>
 									{:else}
@@ -473,6 +476,13 @@
 	}
 	.en-sitio-txt { color: var(--color-success-light); font-weight: 700; }
 	.sin-salida { color: var(--color-warning); }
+	.reporte-tag {
+		display: block;
+		margin-top: 0.18rem;
+		font-size: 0.62rem;
+		font-weight: 700;
+		color: var(--color-primary-light);
+	}
 	.vacio { color: var(--color-text-muted); opacity: 0.55; }
 	.col-total {
 		width: 54px;

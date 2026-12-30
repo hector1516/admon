@@ -175,6 +175,7 @@ def _calcular_detalle_horas(conn, inicio, fin, usuarios_base, eventos_por_dia):
     bloques = defaultdict(list)
     traslado = defaultdict(float)
     comida_reporte = defaultdict(bool)
+    reporte_presente = defaultdict(bool)
     for rep in reportes:
         for uid in rep["participantes"]:
             if uid not in usuarios_ids:
@@ -188,12 +189,15 @@ def _calcular_detalle_horas(conn, inicio, fin, usuarios_base, eventos_por_dia):
                 a = max(inicio_r, dia_inicio)
                 b = min(fin_r, dia_fin)
                 if b > a and inicio <= dia <= fin:
-                    bloques[(uid, dia.isoformat())].append((a, b))
+                    clave = (uid, dia.isoformat())
+                    bloques[clave].append((a, b))
+                    reporte_presente[clave] = True
                 dia += timedelta(days=1)
             fecha_rep = rep["fecha"]
             if inicio <= fecha_rep <= fin:
                 clave = (uid, fecha_rep.isoformat())
                 traslado[clave] += rep["traslado_min"]
+                reporte_presente[clave] = True
                 if rep["comida"]:
                     comida_reporte[clave] = True
 
@@ -211,7 +215,7 @@ def _calcular_detalle_horas(conn, inicio, fin, usuarios_base, eventos_por_dia):
             if red_inicio and not red_fin and dia == hoy:
                 red_fin = ahora
             clave = (uid, fecha_txt)
-            detalle[clave] = calcular_dia(
+            resultado_dia = calcular_dia(
                 dia,
                 red_inicio=red_inicio,
                 red_fin=red_fin,
@@ -221,6 +225,8 @@ def _calcular_detalle_horas(conn, inicio, fin, usuarios_base, eventos_por_dia):
                 comida_horario_min=_comida_programada(horarios, uid, dia),
                 ahora=ahora,
             )
+            resultado_dia["tiene_reporte"] = bool(reporte_presente.get(clave, False))
+            detalle[clave] = resultado_dia
             dia += timedelta(days=1)
     return detalle
 
@@ -407,8 +413,10 @@ def asistencia_semanal(
         for i in range(7):
             fecha_dia = lunes + timedelta(days=i)
             dia = _armar_dia(uid, fecha_dia, eventos_por_dia, ultimo_por_dia, hoy)
-            minutos_dia = int((detalle_horas.get((uid, fecha_dia.isoformat())) or {}).get("minutos") or 0)
+            detalle_dia = detalle_horas.get((uid, fecha_dia.isoformat())) or {}
+            minutos_dia = int(detalle_dia.get("minutos") or 0)
             dia["horas"] = round(minutos_dia / 60.0, 2)
+            dia["tiene_reporte"] = bool(detalle_dia.get("tiene_reporte"))
             minutos_totales += minutos_dia
             if dia["eventos"] or minutos_dia > 0:
                 dias_con_registro += 1
@@ -516,8 +524,10 @@ def datos_asistencia_mensual(mes=None, id_usuario=None):
     for i in range((fin - inicio).days + 1):
         fecha_dia = inicio + timedelta(days=i)
         dia = _armar_dia(uid, fecha_dia, eventos_por_dia, ultimo_por_dia, hoy)
-        minutos_dia = int((detalle_horas.get((uid, fecha_dia.isoformat())) or {}).get("minutos") or 0)
+        detalle_dia = detalle_horas.get((uid, fecha_dia.isoformat())) or {}
+        minutos_dia = int(detalle_dia.get("minutos") or 0)
         dia["horas"] = round(minutos_dia / 60.0, 2)
+        dia["tiene_reporte"] = bool(detalle_dia.get("tiene_reporte"))
         minutos_totales += minutos_dia
         dias.append(dia)
     macs = macs_por_usuario.get(uid, [])
