@@ -1,4 +1,10 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
+	import Button from '$lib/components/Button.svelte';
+	import Card from '$lib/components/Card.svelte';
+	import Input from '$lib/components/Input.svelte';
+	import SpotlightInput from '$lib/components/SpotlightInput.svelte';
+	import CoolButton from '$lib/components/CoolButton.svelte';
 	import { Save, X, ArrowLeft, FilePen } from 'lucide-svelte';
 	import { fechaLocal } from '$lib/fechas';
 
@@ -112,9 +118,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	}
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" on:click={() => navigate('/reportes')} title="Volver"><ArrowLeft size={16} /></button>
+		<Button variant="secondary" size="sm" onclick={() => navigate('/reportes')} title="Volver"><ArrowLeft size={16} /></Button>
 		<h1><FilePen size={20} /> Nuevo Reporte</h1>
 	</div>
 
@@ -123,28 +130,28 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	{:else if error}
 		<ErrorState message={error} onRetry={cargar} />
 	{:else}
-		<div class="card">
+		<Card>
 			<div class="card-title">Datos del reporte</div>
 
 			<div class="grid-2">
 				<div class="field">
 					<label for="cliente">Cliente *</label>
-					<input id="cliente" class="input" bind:value={form.cliente} placeholder="Razón social" />
+					<SpotlightInput id="cliente" name="cliente" bind:value={form.cliente} placeholder="Razón social" />
 				</div>
 				<div class="field">
 					<label for="fecha">Fecha *</label>
-					<input id="fecha" type="date" class="input" bind:value={form.fecha} />
+					<SpotlightInput id="fecha" name="fecha" type="date" bind:value={form.fecha} />
 				</div>
 			</div>
 
 			<div class="grid-2">
 				<div class="field">
 					<label for="contacto">Contacto</label>
-					<input id="contacto" class="input" bind:value={form.contacto} placeholder="Nombre contacto" />
+					<SpotlightInput id="contacto" name="contacto" bind:value={form.contacto} placeholder="Nombre contacto" />
 				</div>
 				<div class="field">
 					<label for="correo">Correo contacto</label>
-					<input id="correo" type="email" class="input" bind:value={form.correo_contacto} placeholder="email@dominio.com" />
+					<SpotlightInput id="correo" name="correo" type="email" bind:value={form.correo_contacto} placeholder="email@dominio.com" />
 				</div>
 			</div>
 
@@ -160,7 +167,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 
 			<div class="field">
 				<label for="maquina">Máquina / Línea</label>
-				<input id="maquina" class="input" bind:value={form.maquina_linea} placeholder="Ej: Línea 3, Inyector 5…" />
+				<SpotlightInput id="maquina" name="maquina" bind:value={form.maquina_linea} placeholder="Ej: Línea 3, Inyector 5…" />
 			</div>
 
 			<div class="field">
@@ -176,15 +183,15 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 			<div class="grid-4">
 				<div class="field">
 					<label for="ini">Hora inicio *</label>
-					<input id="ini" type="time" class="input" bind:value={form.fecha_inicio} />
+					<SpotlightInput id="ini" name="ini" type="time" bind:value={form.fecha_inicio} />
 				</div>
 				<div class="field">
 					<label for="fin">Hora fin *</label>
-					<input id="fin" type="time" class="input" bind:value={form.fecha_fin} />
+					<SpotlightInput id="fin" name="fin" type="time" bind:value={form.fecha_fin} />
 				</div>
 				<div class="field">
 					<label for="traslado">Traslado (h)</label>
-					<input id="traslado" type="number" step="0.5" min="0" class="input" bind:value={form.tiempo_traslado} />
+					<Input id="traslado" type="number" step="0.5" min="0" bind:value={form.tiempo_traslado} />
 				</div>
 				<div class="field">
 					<label for="comida">Comida</label>
@@ -197,7 +204,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 
 			<div class="field">
 				<label for="tecnicos_ad">Ingenieros adicionales (separados por coma)</label>
-				<input id="tecnicos_ad" class="input" bind:value={form.tecnicos_adicionales} placeholder="Juan Pérez, María López…" />
+				<SpotlightInput id="tecnicos_ad" name="tecnicos_ad" bind:value={form.tecnicos_adicionales} placeholder="Juan Pérez, María López…" />
 				<p class="hint">Deben existir como usuarios activos en HUB.</p>
 			</div>
 
@@ -209,12 +216,13 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 			{/if}
 
 			<div class="grid-2" style="margin-top: 0.5rem;">
-				<button class="btn btn-secondary btn-block" on:click={() => navigate('/reportes')}><X size={16} /> Cancelar</button>
-				<button class="btn btn-primary btn-block" on:click={guardar} disabled={busy}><Save size={16} /> Crear reporte</button>
+				<Button variant="secondary" fullWidth onclick={() => navigate('/reportes')}><X size={16} /> Cancelar</Button>
+				<CoolButton label="Crear reporte" onClick={guardar} disabled={busy} loading={busy} />
 			</div>
-		</div>
+		</Card>
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.card-title { font-weight: 700; font-size: var(--font-size-base); margin-bottom: 0.25rem; }

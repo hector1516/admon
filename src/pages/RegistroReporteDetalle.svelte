@@ -1,4 +1,8 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
+	import Button from '$lib/components/Button.svelte';
+	import Card from '$lib/components/Card.svelte';
+	import Input from '$lib/components/Input.svelte';
 	import { Download, Eye, Save, Trash2, Upload, Skull, X, ArrowLeft, Clock, Pencil, Recycle, ClipboardList, Camera, FileText } from 'lucide-svelte';
 	import { fechaLocal, isoLocal } from '$lib/fechas';
 
@@ -370,13 +374,14 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	}
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" onclick={() => navigate('/registro_reportes')} title="Volver"><ArrowLeft size={16} /></button>
+		<Button variant="secondary" size="sm" onclick={() => navigate('/registro_reportes')} title="Volver"><ArrowLeft size={16} /></Button>
 		<h1><ClipboardList size={20} /> {reporte.Folio || 'Cargando…'}</h1>
 		<div style="flex:1"></div>
 		{#if !editando && !loading}
-			<button class="btn btn-sm btn-primary" onclick={empezarEdicion}><Pencil size={16} /> Editar</button>
+			<Button variant="primary" size="sm" onclick={empezarEdicion}><Pencil size={16} /> Editar</Button>
 		{/if}
 	</div>
 
@@ -394,28 +399,28 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		{/if}
 
 		<!-- Datos principales -->
-		<div class="card" style="margin-bottom: 0.75rem;">
+		<Card style="margin-bottom: 0.75rem;">
 			<div class="card-title"><FileText size={16} /> Datos del reporte</div>
 
 			{#if editando}
 				<div class="grid-2">
 					<div class="field">
 						<label>Cliente *</label>
-						<input class="input" bind:value={editForm.cliente} />
+						<Input bind:value={editForm.cliente} />
 					</div>
 					<div class="field">
 						<label>Fecha *</label>
-						<input type="date" class="input" bind:value={editForm.fecha} />
+						<Input type="date" bind:value={editForm.fecha} />
 					</div>
 				</div>
 				<div class="grid-2">
 					<div class="field">
 						<label>Contacto</label>
-						<input class="input" bind:value={editForm.contacto} />
+						<Input bind:value={editForm.contacto} />
 					</div>
 					<div class="field">
 						<label>Correo</label>
-						<input type="email" class="input" bind:value={editForm.correo_contacto} />
+						<Input type="email" bind:value={editForm.correo_contacto} />
 					</div>
 				</div>
 				<div class="field">
@@ -428,7 +433,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 				</div>
 				<div class="field">
 					<label>Máquina / Línea</label>
-					<input class="input" bind:value={editForm.maquina_linea} />
+					<Input bind:value={editForm.maquina_linea} />
 				</div>
 				<div class="field">
 					<label>Descripción *</label>
@@ -439,11 +444,11 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 					<textarea class="input" bind:value={editForm.notas} rows="2"></textarea>
 				</div>
 				<div class="grid-2">
-					<div class="field"><label>Fecha y hora inicio</label><input type="datetime-local" class="input" bind:value={editForm.fecha_inicio} /></div>
-					<div class="field"><label>Fecha y hora fin</label><input type="datetime-local" class="input" bind:value={editForm.fecha_fin} /></div>
+					<div class="field"><label>Fecha y hora inicio</label><Input type="datetime-local" bind:value={editForm.fecha_inicio} /></div>
+					<div class="field"><label>Fecha y hora fin</label><Input type="datetime-local" bind:value={editForm.fecha_fin} /></div>
 				</div>
 				<div class="grid-2">
-					<div class="field"><label>Traslado (h)</label><input type="number" step="0.5" min="0" class="input" bind:value={editForm.tiempo_traslado} /></div>
+					<div class="field"><label>Traslado (h)</label><Input type="number" step="0.5" min="0" bind:value={editForm.tiempo_traslado} /></div>
 					<div class="field"><label>Comida</label><select class="input" bind:value={editForm.tiempo_comida}><option value="0">No</option><option value="1">Sí</option></select></div>
 				</div>
 				<div class="field">
@@ -472,8 +477,8 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 					</select>
 				</div>
 				<div class="grid-2" style="margin-top: 0.5rem;">
-					<button class="btn btn-secondary btn-block" onclick={cancelarEdicion}><X size={16} /> Cancelar</button>
-					<button class="btn btn-primary btn-block" onclick={guardarEdicion} disabled={busy}><Save size={16} /> Guardar</button>
+					<Button variant="secondary" fullWidth onclick={cancelarEdicion}><X size={16} /> Cancelar</Button>
+					<Button variant="primary" fullWidth onclick={guardarEdicion} disabled={busy}><Save size={16} /> Guardar</Button>
 				</div>
 			{:else}
 				<div class="grid-2" style="font-size: var(--font-size-sm);">
@@ -507,21 +512,21 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 					<img src={reporte.FirmaConformidad} alt="Firma" style="margin-top: 0.25rem; max-width: 280px; border: 1px solid var(--color-border); border-radius: 8px;" loading="lazy" />
 				{/if}
 			{/if}
-		</div>
+		</Card>
 
 		<!-- Fotos -->
-		<div class="card" style="margin-bottom: 0.75rem;">
+		<Card style="margin-bottom: 0.75rem;">
 			<div class="card-title"><Camera size={16} /> Evidencia Fotográfica ({(reporte._fotos?.length || 0)}/6)</div>
 
 			{#if (reporte._fotos?.length || 0) < maxFotos}
-				<input type="file" accept="image/*" multiple onchange={handleFotosSelect} class="input" style="margin: 0.5rem 0;" />
+				<Input type="file" accept="image/*" multiple onchange={handleFotosSelect} style="margin: 0.5rem 0;" />
 				{#if fotosPreview.length > 0}
 					<div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
 						{#each fotosPreview as p}
 							<img src={p} alt="Preview" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px; border: 1px solid var(--color-border);" loading="lazy" />
 						{/each}
 					</div>
-					<button class="btn btn-primary btn-sm" onclick={guardarFotos} disabled={busy}><Save size={16} /> Guardar Fotos</button>
+					<Button variant="primary" size="sm" onclick={guardarFotos} disabled={busy}><Save size={16} /> Guardar Fotos</Button>
 				{/if}
 			{:else}
 				<p style="font-size: var(--font-size-sm); color: var(--color-text-muted); margin-top: 0.5rem;">ℹ️ Este reporte ya tiene el máximo de 6 fotos.</p>
@@ -537,42 +542,43 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 					{/each}
 				</div>
 			{/if}
-		</div>
+		</Card>
 
 		<!-- Acciones -->
-		<div class="card">
+		<Card>
 			<div class="grid-2" style="gap: 0.5rem;">
-				<button class="btn btn-primary" onclick={descargarPDF} disabled={pdfLoading} style="flex: 1;">
+				<Button variant="primary" onclick={descargarPDF} disabled={pdfLoading} style="flex: 1;">
 					{pdfLoading ? '<Clock size={16} /> Cargando…' : '<Download size={16} /> Descargar PDF'}
-				</button>
+				</Button>
 				<button class="btn btn-info" onclick={abrirPreview} disabled={pdfLoading} style="flex: 1;">
 					<Eye size={16} /> Previsualizar
 				</button>
 			</div>
 			<div class="grid-2" style="margin-top: 0.5rem; gap: 0.5rem;">
-				<button class="btn btn-secondary" onclick={compartirPDF} disabled={pdfLoading} style="flex: 1;">
+				<Button variant="secondary" onclick={compartirPDF} disabled={pdfLoading} style="flex: 1;">
 					<Upload size={16} /> Compartir
-				</button>
+				</Button>
 				{#if reporte.Eliminado === 1 || reporte.Eliminado === true}
 					<button class="btn btn-success" onclick={restaurar} disabled={busy} style="flex: 1;">
 						<Recycle size={16} /> Restaurar
 					</button>
 				{:else}
-					<button class="btn btn-danger" onclick={moverAPapelera} disabled={busy} style="flex: 1;">
+					<Button variant="danger" onclick={moverAPapelera} disabled={busy} style="flex: 1;">
 						<Trash2 size={16} /> Mover a papelera
-					</button>
+					</Button>
 				{/if}
 			</div>
 			{#if reporte.Eliminado === 1 || reporte.Eliminado === true}
 				<div class="grid-1" style="margin-top: 0.5rem;">
-					<button class="btn btn-danger" onclick={eliminarDefinitivo} disabled={busy} style="width: 100%;">
+					<Button variant="danger" onclick={eliminarDefinitivo} disabled={busy} style="width: 100%;">
 						<Skull size={16} /> Eliminar definitivamente
-					</button>
+					</Button>
 				</div>
 			{/if}
-		</div>
+		</Card>
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.card-title { font-weight: 700; font-size: var(--font-size-base); margin-bottom: 0.25rem; }

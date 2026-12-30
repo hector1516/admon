@@ -1,5 +1,9 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
 	import { onMount } from 'svelte';
+	import Button from '$lib/components/Button.svelte';
+	import Card from '$lib/components/Card.svelte';
+	import Input from '$lib/components/Input.svelte';
 	import { api } from '$lib/api.js';
 	import { auth } from '$lib/stores/auth.js';
 	import { navigate } from '$lib/router.js';
@@ -68,37 +72,37 @@
 	}
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
 		<div class="brand-col" style="display: flex; align-items: center; gap: 0.5rem;">
-			<button class="btn btn-sm btn-secondary" onclick={() => navigate('/dashboard')} title="Volver">
+			<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver">
 				Volver
-			</button>
+			</Button>
 			<h1 class="brand">Búsqueda Global</h1>
 		</div>
 		<ActionsBar onlogout={onSalir} />
 	</div>
 
-	<div class="card" style="margin-bottom: 1rem; padding: 1rem;">
+	<Card style="margin-bottom: 1rem; padding: 1rem;">
 		<div style="display: flex; gap: 0.5rem; align-items: center;">
-			<input
+			<Input
 				type="text"
-				class="input"
 				placeholder="Buscar en todos los módulos..."
 				bind:value={termino}
 				onkeydown={(e) => e.key === 'Enter' && buscar()}
-				style="flex: 1;"
+				class="flex-1"
 			/>
-			<button class="btn btn-primary" onclick={buscar} disabled={cargando}>
+			<Button variant="primary" onclick={buscar} disabled={cargando}>
 				{cargando ? 'Buscando...' : 'Buscar'}
-			</button>
+			</Button>
 		</div>
 		{#if buscado}
 			<div style="margin-top: 0.5rem; font-size: var(--font-size-sm); color: var(--color-text-muted);">
 				{total} resultado{total !== 1 ? 's' : ''} encontrado{total !== 1 ? 's' : ''}
 			</div>
 		{/if}
-	</div>
+	</Card>
 
 	{#if error}
 		<div class="alert alert-danger">
@@ -116,7 +120,7 @@
 			<p>No se encontraron resultados para "{termino}"</p>
 		</div>
 	{:else if resultados.length > 0}
-		<div class="card">
+		<Card>
 			{#each resultados as r (r.url + r.titulo)}
 				<button class="resultado-row" onclick={() => irAResultado(r)}>
 					<div class="resultado-tipo" style="background: {tipoColor(r.tipo)}">
@@ -133,9 +137,10 @@
 					</div>
 				</button>
 			{/each}
-		</div>
+		</Card>
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.brand-col { display: flex; flex-direction: column; gap: 0; }

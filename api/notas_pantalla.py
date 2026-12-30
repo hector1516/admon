@@ -39,6 +39,7 @@ PANEL_TOKEN = os.getenv("HUB_PANEL_TOKEN", "")
 PANEL_URL = os.getenv("HUB_PANEL_URL", "http://10.188.141.17:8101")
 
 CLAVE_PORTADA = "PORTADA"
+CLAVE_SOCIAL_FECHA = "PANTALLA_SOCIAL_FECHA"
 
 # Tope defensivo: una foto 1920x1080 moderna pesa unos pocos MB; 12 MB deja
 # margen sin permitir que alguien suba un video por accidente.

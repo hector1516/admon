@@ -1,4 +1,9 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
+	import SpotlightInput from '$lib/components/SpotlightInput.svelte';
+	import CoolButton from '$lib/components/CoolButton.svelte';
+	import Button from '$lib/components/Button.svelte';
+	import Card from '$lib/components/Card.svelte';
 	import { Save, ArrowLeft, Plus, CheckCircle, XCircle } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
@@ -89,20 +94,20 @@
 	}
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" on:click={() => navigate('/cotizaciones_materiales')} title="Volver"><ArrowLeft size={16} /></button>
+		<Button variant="secondary" size="sm" on:click={() => navigate('/cotizaciones_materiales')} title="Volver"><ArrowLeft size={16} /></Button>
 		<h1><Plus size={20} /> Nueva cotización</h1>
 	</div>
 
-	<div class="card">
+	<Card>
 		<div class="field">
 			<label for="nc-id">ID de cliente (máximo 4 letras):</label>
-			<input
+			<SpotlightInput
 				id="nc-id"
-				class="input"
+				name="nc-id"
 				placeholder="Ej: HUSA, JCEC…"
-				maxlength="4"
 				bind:value={idCliente}
 				on:input={onIdInput}
 			/>
@@ -137,9 +142,9 @@
 			{#if contactos.length === 0 || modoContacto === 'nuevo'}
 				<div class="field">
 					<label for="nc-contacto-nuevo">Nombre del contacto:</label>
-					<input
+					<SpotlightInput
 						id="nc-contacto-nuevo"
-						class="input"
+						name="nc-contacto-nuevo"
 						placeholder="Nombre completo del contacto…"
 						bind:value={contactoNuevo}
 					/>
@@ -165,11 +170,10 @@
 			<div class="msg ok">{msg}</div>
 		{/if}
 
-		<button class="btn btn-primary btn-block" on:click={onCrear} disabled={!listo}>
-			{busy ? 'Creando…' : '<Save size={16} /> Crear cotización'}
-		</button>
-	</div>
+		<CoolButton label="Crear cotización" onClick={onCrear} disabled={!listo} loading={busy} />
+	</Card>
 </div>
+</BlurFade>
 
 <style>
 	.msg { padding: 0.6rem 0.75rem; border-radius: 8px; font-size: var(--font-size-sm); margin-bottom: 0.75rem; }

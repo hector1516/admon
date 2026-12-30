@@ -164,6 +164,47 @@ def historial_asistencia(dias: int = 30, current_user: dict = Depends(get_curren
         conn.close()
 
 
+@router.get("/asistencia-automatica")
+def asistencia_automatica(dias: int = 30, current_user: dict = Depends(get_current_user)):
+    user_id = current_user.get("id") or current_user.get("Id")
+    if not user_id:
+        raise HTTPException(status_code=401, detail="Usuario no identificado")
+    conn = get_connection()
+    cur = conn.cursor(as_dict=True)
+    try:
+        cur.execute("""
+            SELECT
+                CAST(COALESCE(p.FechaDeteccion, p.FechaHora) AS DATE) AS Fecha,
+                MIN(CASE WHEN p.TipoEvento = 'ENTRADA' THEN COALESCE(p.FechaDeteccion, p.FechaHora) END) AS PrimeraEntrada,
+                MAX(CASE WHEN p.TipoEvento = 'SALIDA' THEN COALESCE(p.FechaDeteccion, p.FechaHora) END) AS UltimaSalida,
+                COUNT(*) AS Eventos
+            FROM HUB_NetworkPresence p
+            JOIN HUB_NetworkDevices d ON d.Id = p.IdDispositivo
+            WHERE d.IdUsuario = %s
+              AND COALESCE(p.FechaDeteccion, p.FechaHora) >= DATEADD(day, -%s, GETDATE())
+            GROUP BY CAST(COALESCE(p.FechaDeteccion, p.FechaHora) AS DATE)
+            ORDER BY Fecha DESC
+        """, (user_id, dias))
+        filas = cur.fetchall() or []
+        out = []
+        for f in filas:
+            entrada = f.get("PrimeraEntrada")
+            salida = f.get("UltimaSalida")
+            entrada_str = entrada.strftime("%H:%M") if hasattr(entrada, "strftime") else str(entrada) if entrada else None
+            salida_str = salida.strftime("%H:%M") if hasattr(salida, "strftime") else str(salida) if salida else None
+            fecha_str = f["Fecha"].strftime("%Y-%m-%d") if hasattr(f["Fecha"], "strftime") else str(f["Fecha"])
+            out.append({
+                "fecha": fecha_str,
+                "primera_entrada": entrada_str,
+                "ultima_salida": salida_str,
+                "eventos": f.get("Eventos", 0),
+            })
+        return {"registros": out, "total": len(out)}
+    finally:
+        cur.close()
+        conn.close()
+
+
 @router.get("/horas-extras")
 def horas_extras_pendientes(current_user: dict = Depends(get_current_user)):
     """Horas extras acumuladas (pendientes de reporte) del empleado."""

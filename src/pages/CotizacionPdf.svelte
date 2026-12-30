@@ -1,4 +1,5 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
 	import { Download, Upload, ArrowLeft, FileText } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
@@ -8,6 +9,7 @@
 import EmptyState from '$lib/components/EmptyState.svelte';
 import LoadingState from '$lib/components/LoadingState.svelte';
 import ErrorState from '$lib/components/ErrorState.svelte';
+import Button from '$lib/components/Button.svelte';
 
 	// Vista previa del PDF como Field (iframe full-screen + Compartir/Descargar).
 	// El PDF se pide con ?token= en la URL (el iframe no puede mandar headers).
@@ -127,9 +129,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	}
 </script>
 
+<BlurFade>
 <div class="page" style="padding: 0; display: flex; flex-direction: column; height: 100dvh;">
 	<div class="header" style="flex-shrink: 0; padding: 0.5rem 1rem 0;">
-		<button class="btn btn-sm btn-secondary" on:click={() => navigate(`/cotizaciones/${clave}`)} title="Volver"><ArrowLeft size={16} /></button>
+		<Button variant="secondary" size="sm" on:click={() => navigate(`/cotizaciones/${clave}`)} title="Volver"><ArrowLeft size={16} /></Button>
 		<h1><FileText size={20} /> {folio ? folioFmt(folio) : 'PDF'}</h1>
 	</div>
 
@@ -140,14 +143,14 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	{:else if error && !pdfOk}
 		<div class="empty" style="margin: 1rem;">{error}</div>
 		<div style="text-align: center; padding: 1rem;">
-			<button class="btn btn-secondary" on:click={() => navigate(`/cotizaciones/${clave}`)}><ArrowLeft size={16} /> Volver</button>
+			<Button variant="secondary" on:click={() => navigate(`/cotizaciones/${clave}`)}><ArrowLeft size={16} /> Volver</Button>
 		</div>
 	{:else}
 		<div style="display: flex; gap: 0.5rem; padding: 0.5rem 1rem; flex-shrink: 0;">
-			<button class="btn btn-secondary btn-block" on:click={sharePdf} disabled={sharing}>
+			<Button variant="secondary btn-block" on:click={sharePdf} disabled={sharing}>
 				{sharing ? '…' : '<Upload size={16} /> Compartir'}
-			</button>
-			<button class="btn btn-primary btn-block" on:click={downloadPdfNative}><Download size={16} /> Descargar</button>
+			</Button>
+			<Button variant="primary btn-block" on:click={downloadPdfNative}><Download size={16} /> Descargar</Button>
 		</div>
 		{#if msg}
 			<p style="font-size: var(--font-size-xs); color: var(--color-text-muted); text-align: center; margin: 0 1rem 0.4rem;">{msg}</p>
@@ -155,3 +158,4 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		<iframe src={pdfUrl} title="PDF" style="flex: 1; border: none; width: 100%;"></iframe>
 	{/if}
 </div>
+</BlurFade>

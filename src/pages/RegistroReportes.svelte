@@ -1,4 +1,7 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
+	import Button from '$lib/components/Button.svelte';
+	import Input from '$lib/components/Input.svelte';
 	import { BarChart3, RefreshCw, Trash2, Circle, X, ArrowLeft, Clock, ArrowDown, ClipboardList, User } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
@@ -291,16 +294,17 @@ lista = Array.isArray(res) ? res : (res.items || []);
 	}
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" on:click={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></button>
+		<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
 		<h1><ClipboardList size={20} /> Registro de Reportes</h1>
 		<p class="subtitle">Visualización global de reportes de servicio técnico de todos los ingenieros.</p>
 		<div style="flex:1"></div>
-		<button class="btn btn-sm btn-secondary" on:click={cargar} title="Sincronizar"><RefreshCw size={16} /></button>
+		<Button variant="secondary" size="sm" onclick={cargar} title="Sincronizar"><RefreshCw size={16} /></Button>
 	</div>
 
-	<input class="input" placeholder="Buscar por cliente, folio, técnico, contacto, cotización…" bind:value={busqueda} style="margin-bottom: 0.75rem;" />
+	<Input placeholder="Buscar por cliente, folio, técnico, contacto, cotización…" bind:value={busqueda} style="margin-bottom: 0.75rem;" />
 
 	<OfflineNotice />
 
@@ -346,9 +350,10 @@ lista = Array.isArray(res) ? res : (res.items || []);
 				· {horasSel.toFixed(2)} h
 			</span>
 			<div style="flex: 1"></div>
-			<button
-				class="btn btn-sm btn-primary"
-				on:click={descargarExcel}
+			<Button
+				variant="primary"
+				size="sm"
+				onclick={descargarExcel}
 				disabled={busyExcel || seleccion.length === 0}
 			>
 {#if busyExcel}
@@ -356,7 +361,7 @@ lista = Array.isArray(res) ? res : (res.items || []);
 {:else}
 			<ArrowDown size={16} /> Descargar Excel{seleccion.length ? ` ({seleccion.length})` : ''}
 {/if}
-			</button>
+			</Button>
 		</div>
 		<p class="excel-hint">
 			Selecciona reportes del <strong>mismo cliente</strong> (solo <Circle size={16} /> Firmados): cada uno se exporta en una
@@ -434,6 +439,7 @@ lista = Array.isArray(res) ? res : (res.items || []);
 		<div class="msg ok">{msg}</div>
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.subtitle { color: var(--color-text-muted); font-size: var(--font-size-sm); font-weight: 400; margin: 0; }

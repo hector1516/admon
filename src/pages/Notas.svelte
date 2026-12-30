@@ -1,4 +1,5 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
 	import { Save, Plus, ArrowLeft, Clock, Pencil, FilePen, AlertTriangle } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
@@ -10,6 +11,8 @@ import HoldButton from '$lib/components/HoldButton.svelte';
 import EmptyState from '$lib/components/EmptyState.svelte';
 import LoadingState from '$lib/components/LoadingState.svelte';
 import ErrorState from '$lib/components/ErrorState.svelte';
+import Button from '$lib/components/Button.svelte';
+import Input from '$lib/components/Input.svelte';
 
 	// Notas del equipo → tabla HUB_DashboardNotas, la MISMA que lee la pantalla
 	// 📌 del Dashboard de la oficina (kiosco, dashboard.ecc-sa.com.mx:8101).
@@ -150,18 +153,19 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	});
 </script>
 
+<BlurFade>
 <div class:page={!embebido}>
 	{#if !embebido}
 		<div class="header">
-			<button class="btn btn-sm btn-secondary" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></button>
+			<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
 			<h1><FilePen size={20} /> Notas</h1>
 			<div style="flex:1"></div>
-			<button class="btn btn-sm btn-primary" onclick={abrirNueva}><Plus size={16} /> Nueva nota</button>
+			<Button variant="primary" size="sm" onclick={abrirNueva}><Plus size={16} /> Nueva nota</Button>
 		</div>
 	{:else}
 		<!-- Modo pestaña: el botón queda arriba a la derecha, bajo la barra de pestañas -->
 		<div class="embed-bar">
-			<button class="btn btn-sm btn-primary" onclick={abrirNueva}><Plus size={16} /> Nueva nota</button>
+			<Button variant="primary" size="sm" onclick={abrirNueva}><Plus size={16} /> Nueva nota</Button>
 		</div>
 	{/if}
 
@@ -177,7 +181,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		<div class="editor">
 			<div class="editor-title">{editandoId === null ? '➕ Nueva nota' : '✏️ Editar nota'}</div>
 			<div class="field">
-				<input class="input" placeholder="Título de la nota" bind:value={formTitulo} maxlength="200" />
+				<Input placeholder="Título de la nota" bind:value={formTitulo} maxlength="200" />
 			</div>
 			<div class="field">
 				<textarea class="input editor-contenido" rows="6" placeholder="Escribe el contenido…" bind:value={formContenido}></textarea>
@@ -203,10 +207,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 				</label>
 			</div>
 			<div class="editor-acciones">
-				<button class="btn btn-sm btn-primary" onclick={guardar} disabled={guardando || !formTitulo.trim() || !formContenido.trim()}>
+				<Button variant="primary" size="sm" onclick={guardar} disabled={guardando || !formTitulo.trim() || !formContenido.trim()}>
 					{guardando ? '<Clock size={16} /> Guardando…' : '<Save size={16} /> Guardar'}
-				</button>
-				<button class="btn btn-sm btn-secondary" onclick={cancelarEditor} disabled={guardando}>Cancelar</button>
+				</Button>
+				<Button variant="secondary" size="sm" onclick={cancelarEditor} disabled={guardando}>Cancelar</Button>
 			</div>
 		</div>
 	{/if}
@@ -241,6 +245,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		<Paginacion total={notas.length} bind:pagina porPagina={POR_PAGINA} etiqueta="notas" />
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	/* Modo pestaña del Dashboard: sin padding propio (lo da la .page del

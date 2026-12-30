@@ -1,4 +1,5 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
 	import { Brain, Save, X, ArrowLeft, Clock, Ticket, Building2, Camera, Car, FilePen, Fuel } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
@@ -8,6 +9,9 @@
 import EmptyState from '$lib/components/EmptyState.svelte';
 import LoadingState from '$lib/components/LoadingState.svelte';
 import ErrorState from '$lib/components/ErrorState.svelte';
+import Button from '$lib/components/Button.svelte';
+import Card from '$lib/components/Card.svelte';
+import Input from '$lib/components/Input.svelte';
 	// Admon no tiene toasts store; se usa alert()
 
 	let vehiculos = $state([]);
@@ -171,13 +175,14 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	}
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" onclick={() => navigate('/tickets_oxxogas')} title="Volver"><ArrowLeft size={16} /> Volver</button>
+		<Button variant="secondary" size="sm" onclick={() => navigate('/tickets_oxxogas')} title="Volver"><ArrowLeft size={16} /> Volver</Button>
 		<h1><Ticket size={20} /> Capturar Ticket OxxoGas</h1>
 	</div>
 
-	<div class="card">
+	<Card>
 		<div class="field">
 			<label><Car size={14} /> Vehículo:</label>
 			<select class="input" bind:value={form.id_vehiculo}>
@@ -236,7 +241,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		<div class="field">
 			<label>Folio del Ticket:</label>
 			<div class="folio-row">
-				<input class="input" placeholder="Ej. 1234567890" bind:value={form.folio_ticket} />
+				<Input placeholder="Ej. 1234567890" bind:value={form.folio_ticket} />
 				<button class="btn btn-sm btn-info" onclick={extraerFolioConIA} disabled={ocrLoading || !fotoFile}>
 					{ocrLoading ? '<Clock size={16} />' : '<Brain size={16} />'} IA
 				</button>
@@ -245,7 +250,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 
 		<div class="field">
 			<label><Fuel size={14} /> Estación:</label>
-			<input class="input" placeholder="Ej. ESTACION CENTRO" list="estaciones-list" bind:value={form.estacion} />
+			<Input placeholder="Ej. ESTACION CENTRO" list="estaciones-list" bind:value={form.estacion} />
 			<datalist id="estaciones-list">
 				{#each estaciones as e}
 					<option value={e} />
@@ -258,11 +263,12 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 			<textarea class="input" rows="3" placeholder="Describa el servicio o proyecto..." bind:value={form.descripcion}></textarea>
 		</div>
 
-		<button class="btn btn-primary btn-block" onclick={guardar} disabled={loading}>
+		<Button variant="primary" fullWidth onclick={guardar} disabled={loading}>
 			{loading ? 'Guardando...' : '<Save size={16} /> Guardar Ticket'}
-		</button>
-	</div>
+		</Button>
+	</Card>
 </div>
+</BlurFade>
 
 <style>
 	.page { max-width: 800px; margin: 0 auto; padding: 1rem; }

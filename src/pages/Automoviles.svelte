@@ -1,4 +1,7 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
+	import Button from '$lib/components/Button.svelte';
+	import Input from '$lib/components/Input.svelte';
 	import { Hammer, Unlock, Wrench, Ruler, ArrowLeft, X, Pencil, Car, User } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
@@ -200,14 +203,15 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	});
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
 		<div class="brand-col">
-			<button class="btn btn-sm btn-secondary" on:click={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></button>
+			<Button variant="secondary" size="sm" on:click={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
 			<h1><Car size={20} /> Automóviles</h1>
 		</div>
 		<div style="flex:1"></div>
-		<button class="btn btn-primary btn-sm" on:click={abrirNuevo}>+ Nuevo</button>
+		<Button variant="primary" size="sm" on:click={abrirNuevo}>+ Nuevo</Button>
 	</div>
 
 	{#if msg}
@@ -244,13 +248,13 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 						{/if}
 					</div>
 					<div class="auto-actions">
-						<button class="btn btn-sm btn-secondary" on:click|stopPropagation={() => abrirEditar(a)}><Pencil size={16} /> Editar</button>
+						<Button variant="secondary" size="sm" onclick={(e) => { e.stopPropagation(); abrirEditar(a); }}><Pencil size={16} /> Editar</Button>
 						<label class="btn btn-sm btn-secondary" style="cursor: pointer;" on:click|stopPropagation>
 							📷 Imagen
 							<input type="file" accept="image/*" style="display: none;" on:change={(e) => subirImagen(a.id, e.target.files[0])} />
 						</label>
 						{#if a.id_usuario_asignado}
-							<button class="btn btn-sm btn-danger" on:click|stopPropagation={() => desasignar(a.id)}><Unlock size={16} /> Desasignar</button>
+							<Button variant="danger" size="sm" onclick={(e) => { e.stopPropagation(); desasignar(a.id); }}><Unlock size={16} /> Desasignar</Button>
 						{/if}
 					</div>
 					{#if uploadMsg}
@@ -270,7 +274,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 			{:else if detalle}
 				<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
 					<h2 style="margin: 0; font-size: var(--font-size-lg);">{detalle.marca_modelo}</h2>
-					<button class="btn btn-sm btn-secondary" on:click={() => (detalle = null)}><X size={16} /></button>
+					<Button variant="secondary" size="sm" on:click={() => (detalle = null)}><X size={16} /></Button>
 				</div>
 
 				{#if detalle.imagen || autoImageExists(detalle.marca_modelo)}
@@ -322,28 +326,28 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 
 				<!-- Botones para agregar registros -->
 				<div style="display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap;">
-					<button class="btn btn-sm btn-secondary" on:click={() => { showFormServicio = !showFormServicio; showFormReparacion = false; showFormKm = false; }}><Wrench size={16} /> + Servicio</button>
-					<button class="btn btn-sm btn-secondary" on:click={() => { showFormReparacion = !showFormReparacion; showFormServicio = false; showFormKm = false; }}><Hammer size={16} /> + Reparación</button>
-					<button class="btn btn-sm btn-secondary" on:click={() => { showFormKm = !showFormKm; showFormServicio = false; showFormReparacion = false; }}><Ruler size={16} /> + Km</button>
+					<Button variant="secondary" size="sm" on:click={() => { showFormServicio = !showFormServicio; showFormReparacion = false; showFormKm = false; }}><Wrench size={16} /> + Servicio</Button>
+					<Button variant="secondary" size="sm" on:click={() => { showFormReparacion = !showFormReparacion; showFormServicio = false; showFormKm = false; }}><Hammer size={16} /> + Reparación</Button>
+					<Button variant="secondary" size="sm" on:click={() => { showFormKm = !showFormKm; showFormServicio = false; showFormReparacion = false; }}><Ruler size={16} /> + Km</Button>
 				</div>
 
 				{#if showFormServicio}
 					<div style="margin-top: 0.75rem; padding: 0.75rem; background: var(--color-surface-2); border-radius: 8px;">
 						<div class="field">
 							<label>Fecha</label>
-							<input class="input" type="date" bind:value={formServicio.fecha} />
+							<Input type="date" bind:value={formServicio.fecha} />
 						</div>
 						<div class="field">
 							<label>Kilómetros</label>
-							<input class="input" type="number" bind:value={formServicio.kilometros} />
+							<Input type="number" bind:value={formServicio.kilometros} />
 						</div>
 						<div class="field">
 							<label>Notas</label>
 							<textarea class="input" bind:value={formServicio.notas} rows="2" placeholder="Descripción del servicio..."></textarea>
 						</div>
-						<button class="btn btn-primary btn-sm" on:click={guardarServicio} disabled={formBusy}>
+						<Button variant="primary" size="sm" on:click={guardarServicio} disabled={formBusy}>
 							{formBusy ? 'Guardando…' : 'Guardar servicio'}
-						</button>
+						</Button>
 					</div>
 				{/if}
 
@@ -351,23 +355,23 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 					<div style="margin-top: 0.75rem; padding: 0.75rem; background: var(--color-surface-2); border-radius: 8px;">
 						<div class="field">
 							<label>Fecha</label>
-							<input class="input" type="date" bind:value={formReparacion.fecha} />
+							<Input type="date" bind:value={formReparacion.fecha} />
 						</div>
 						<div class="field">
 							<label>Costo</label>
-							<input class="input" type="number" bind:value={formReparacion.costo} />
+							<Input type="number" bind:value={formReparacion.costo} />
 						</div>
 						<div class="field">
 							<label>Taller</label>
-							<input class="input" bind:value={formReparacion.taller} placeholder="Nombre del taller" />
+							<Input bind:value={formReparacion.taller} placeholder="Nombre del taller" />
 						</div>
 						<div class="field">
 							<label>Descripción</label>
 							<textarea class="input" bind:value={formReparacion.descripcion} rows="2" placeholder="Descripción de la reparación..."></textarea>
 						</div>
-						<button class="btn btn-primary btn-sm" on:click={guardarReparacion} disabled={formBusy}>
+						<Button variant="primary" size="sm" on:click={guardarReparacion} disabled={formBusy}>
 							{formBusy ? 'Guardando…' : 'Guardar reparación'}
-						</button>
+						</Button>
 					</div>
 				{/if}
 
@@ -375,11 +379,11 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 					<div style="margin-top: 0.75rem; padding: 0.75rem; background: var(--color-surface-2); border-radius: 8px;">
 						<div class="field">
 							<label>Kilómetros</label>
-							<input class="input" type="number" bind:value={formKm.kilometros} />
+							<Input type="number" bind:value={formKm.kilometros} />
 						</div>
-						<button class="btn btn-primary btn-sm" on:click={guardarKm} disabled={formBusy}>
+						<Button variant="primary" size="sm" on:click={guardarKm} disabled={formBusy}>
 							{formBusy ? 'Guardando…' : 'Guardar km'}
-						</button>
+						</Button>
 					</div>
 				{/if}
 			{/if}
@@ -393,19 +397,19 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 			<h2>{editId ? 'Editar automóvil' : 'Nuevo automóvil'}</h2>
 			<div class="field">
 				<label>Marca y modelo</label>
-				<input class="input" bind:value={form.marca_modelo} placeholder="Ej: Nissan Versa Blanco" />
+				<Input bind:value={form.marca_modelo} placeholder="Ej: Nissan Versa Blanco" />
 			</div>
 			<div class="field">
 				<label>Placas</label>
-				<input class="input" bind:value={form.placas} placeholder="Ej: RWS671B" />
+				<Input bind:value={form.placas} placeholder="Ej: RWS671B" />
 			</div>
 			<div class="field">
 				<label>Póliza de seguro</label>
-				<input class="input" bind:value={form.poliza_seguro} placeholder="Opcional" />
+				<Input bind:value={form.poliza_seguro} placeholder="Opcional" />
 			</div>
 			<div class="field">
 				<label>Último servicio (km)</label>
-				<input class="input" type="number" bind:value={form.ultimo_servicio_kms} />
+				<Input type="number" bind:value={form.ultimo_servicio_kms} />
 			</div>
 			{#if editId}
 				<div class="field">
@@ -419,14 +423,15 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 				</div>
 			{/if}
 			<div class="modal-actions">
-				<button class="btn btn-secondary" on:click={() => (showModal = false)}>Cancelar</button>
-				<button class="btn btn-primary" on:click={guardar} disabled={busy || !form.marca_modelo || !form.placas}>
+				<Button variant="secondary" on:click={() => (showModal = false)}>Cancelar</Button>
+				<Button variant="primary" on:click={guardar} disabled={busy || !form.marca_modelo || !form.placas}>
 					{busy ? 'Guardando…' : 'Guardar'}
-				</button>
+				</Button>
 			</div>
 		</div>
 	</div>
 {/if}
+</BlurFade>
 
 <style>
 	.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0.75rem; }

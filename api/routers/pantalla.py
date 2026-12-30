@@ -177,3 +177,44 @@ def pantalla_borrar_portada(id_imagen: int, current_user: dict = Depends(get_cur
     if not r.get("ok"):
         raise HTTPException(status_code=400, detail=r.get("error") or "No se pudo borrar.")
     return r
+
+
+# ── SOCIAL (fotos de photo-gallery) ────────────────────────────────────────
+@router.get("/api/pantalla/social")
+def pantalla_social_actual(current_user: dict = Depends(get_current_user)):
+    """La fecha seleccionada para mostrar fotos de photo-gallery en la TV."""
+    conn = get_connection()
+    try:
+        cur = conn.cursor(as_dict=True)
+        cur.execute("SELECT Valor FROM HUB_Config WHERE Clave = %s", (_pantalla.CLAVE_SOCIAL_FECHA,))
+        row = cur.fetchone()
+        fecha = (row.get("Valor") or "").strip() if row else ""
+        return {"fecha": fecha or None}
+    finally:
+        conn.close()
+
+
+class SocialFechaRequest(BaseModel):
+    fecha: str
+
+
+@router.post("/api/pantalla/social")
+def pantalla_social_set(body: SocialFechaRequest, current_user: dict = Depends(get_current_user)):
+    """Selecciona el día cuyas fotos de photo-gallery se muestran en la TV."""
+    import re
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", body.fecha or ""):
+        raise HTTPException(status_code=400, detail="Fecha inválida (AAAA-MM-DD).")
+    conn = get_connection()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT 1 FROM HUB_Config WHERE Clave = %s", (_pantalla.CLAVE_SOCIAL_FECHA,))
+        if cur.fetchone():
+            cur.execute("UPDATE HUB_Config SET Valor = %s, Actualizado = GETDATE() WHERE Clave = %s",
+                        (body.fecha, _pantalla.CLAVE_SOCIAL_FECHA))
+        else:
+            cur.execute("INSERT INTO HUB_Config (Clave, Valor, Actualizado) VALUES (%s, %s, GETDATE())",
+                        (_pantalla.CLAVE_SOCIAL_FECHA, body.fecha))
+        conn.commit()
+    finally:
+        conn.close()
+    return {"ok": True, "fecha": body.fecha, "mensaje": "Guardado. La TV lo toma en su próxima vuelta."}

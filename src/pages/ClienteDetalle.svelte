@@ -1,4 +1,5 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
 	import { Save, Siren, Trash2, X, ArrowLeft, Pencil, Contact, FileText, Folder, Users } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
@@ -10,6 +11,9 @@
 import EmptyState from '$lib/components/EmptyState.svelte';
 import LoadingState from '$lib/components/LoadingState.svelte';
 import ErrorState from '$lib/components/ErrorState.svelte';
+import Button from '$lib/components/Button.svelte';
+import Card from '$lib/components/Card.svelte';
+import Input from '$lib/components/Input.svelte';
 
 	// Detalle de cliente como el HUB + administración de sus contactos.
 	// Los contactos se muestran con su origen: catálogo (HUB_ContactosClientes,
@@ -192,9 +196,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	}
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" on:click={() => navigate('/clientes')} title="Volver"><ArrowLeft size={16} /></button>
+		<Button variant="secondary" size="sm" onclick={() => navigate('/clientes')} title="Volver"><ArrowLeft size={16} /></Button>
 		<h1><Contact size={20} /> {idCliente}</h1>
 	</div>
 
@@ -204,24 +209,24 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		<ErrorState message={error} onRetry={cargar} />
 	{:else}
 		<OfflineNotice compacto />
-		<div class="card" style="margin-bottom: 0.75rem;">
+		<Card style="margin-bottom: 0.75rem;">
 			<div class="card-title">✏️ Datos del cliente</div>
 			<div class="field">
 				<label for="cd-nombre">Razón social:</label>
-				<input id="cd-nombre" class="input" bind:value={nombre} />
+				<Input id="cd-nombre" bind:value={nombre} />
 			</div>
 			<div class="field">
 				<label for="cd-dias">Días de pago:</label>
-				<input id="cd-dias" type="number" class="input" min="0" bind:value={dias} />
+				<Input id="cd-dias" type="number" bind:value={dias} />
 			</div>
 			<div class="grid-2" style="margin-bottom: 0.5rem;">
-				<button class="btn btn-secondary btn-block" on:click={() => navigate('/clientes')}><X size={16} /> Cancelar</button>
-				<button class="btn btn-primary btn-block" on:click={guardar} disabled={busy}><Save size={16} /> Guardar</button>
+				<Button variant="secondary" fullWidth onclick={() => navigate('/clientes')}><X size={16} /> Cancelar</Button>
+				<Button variant="primary" fullWidth onclick={guardar} disabled={busy}><Save size={16} /> Guardar</Button>
 			</div>
-			<button class="btn btn-danger btn-block" on:click={eliminar} disabled={busy}><Siren size={16} /> Eliminar cliente</button>
-		</div>
+			<Button variant="danger" fullWidth onclick={eliminar} disabled={busy}><Siren size={16} /> Eliminar cliente</Button>
+		</Card>
 
-		<div class="card">
+		<Card>
 			<div class="card-title"><Users size={16} /> Contactos del cliente ({contactos.length})</div>
 			<p class="hint">
 				Catálogo + historial de cotizaciones. ✏️ renombra el contacto en todas sus cotizaciones;
@@ -234,15 +239,14 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 					{#each contactos as c}
 						<div class="list-card" style="cursor: default;">
 							{#if editandoContacto === c.contacto}
-								<input
-									class="input"
+								<Input
 									bind:value={nuevoNombreContacto}
 									placeholder="Nuevo nombre…"
-									style="flex: 1;"
+									class="flex-1"
 								/>
 								<div style="display: flex; gap: 0.4rem; flex-shrink: 0;">
-									<button class="btn btn-sm btn-secondary" on:click={() => (editandoContacto = null)}><X size={16} /></button>
-									<button class="btn btn-sm btn-primary" on:click={guardarRenombre} disabled={busy}><Save size={16} /></button>
+									<Button variant="secondary" size="sm" onclick={() => (editandoContacto = null)}><X size={16} /></Button>
+									<Button variant="primary" size="sm" onclick={guardarRenombre} disabled={busy}><Save size={16} /></Button>
 								</div>
 							{:else}
 								<span style="flex: 1; min-width: 0;">
@@ -253,20 +257,21 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 									{/if}
 								</span>
 								{#if c.en_catalogo}
-									<button
-										class="btn btn-sm btn-danger"
-										on:click={() => borrarContacto(c)}
+									<Button
+										variant="danger"
+										size="sm"
+										onclick={() => borrarContacto(c)}
 										disabled={busy}
 										title="Quitar del catálogo (no borra cotizaciones)"
-									><Trash2 size={16} /></button>
+									><Trash2 size={16} /></Button>
 								{/if}
-								<button class="btn btn-sm btn-secondary" on:click={() => empezarRenombre(c.contacto)} title="Renombrar en todas las cotizaciones"><Pencil size={16} /></button>
+								<Button variant="secondary" size="sm" onclick={() => empezarRenombre(c.contacto)} title="Renombrar en todas las cotizaciones"><Pencil size={16} /></Button>
 							{/if}
 						</div>
 					{/each}
 				</div>
 			{/if}
-		</div>
+		</Card>
 
 		{#if error}
 			<div class="msg err" style="margin-top: 0.75rem;">{error}</div>
@@ -276,6 +281,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		{/if}
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.card-title { font-weight: 700; font-size: var(--font-size-base); margin-bottom: 0.25rem; }

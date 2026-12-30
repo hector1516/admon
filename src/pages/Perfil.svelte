@@ -1,7 +1,13 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
+	import Button from '$lib/components/Button.svelte';
+	import Card from '$lib/components/Card.svelte';
+	import SpotlightInput from '$lib/components/SpotlightInput.svelte';
+	import CoolButton from '$lib/components/CoolButton.svelte';
 	import { onMount } from 'svelte';
-	import { api, isNetworkError } from '$lib/api.js';
+	import { api } from '$lib/api.js';
 	import { auth } from '$lib/stores/auth.js';
+import { theme, toggleTheme } from '$lib/stores/theme.js';
 	import { navigate } from '$lib/router.js';
 	import { APP_VERSION, SHELL_VERSION } from '$lib/shell.js';
 	import ActionsBar from '$lib/components/ActionsBar.svelte';
@@ -169,13 +175,17 @@
 	}
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
 		<div class="brand-col" style="display: flex; align-items: center; gap: 0.5rem;">
-			<button class="btn btn-sm btn-secondary" onclick={() => navigate('/dashboard')} title="Volver">
+			<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver">
 				Volver
-			</button>
+			</Button>
 			<h1 class="brand">Perfil</h1>
+			<button class="theme-toggle" onclick={toggleTheme}>
+				{$theme === 'dark' ? '☀️ Claro' : '🌙 Oscuro'}
+			</button>
 		</div>
 		<ActionsBar onlogout={cerrarSesion} />
 	</div>
@@ -188,11 +198,11 @@
 	{:else if error}
 		<div class="alert alert-danger">
 			<span>{error}</span>
-			<button class="btn btn-sm" onclick={cargarPerfil}>Reintentar</button>
+			<Button variant="secondary" size="sm" onclick={cargarPerfil}>Reintentar</Button>
 		</div>
 	{:else if perfil}
 		<!-- Foto de perfil -->
-		<div class="card perfil-foto-card">
+		<Card class="perfil-foto-card">
 			<div class="foto-container">
 				{#if fotoPreview}
 					<img src={fotoPreview} alt="Foto de perfil" class="foto-preview" loading="lazy" />
@@ -213,7 +223,7 @@
 					<p class="perfil-puesto">{perfil.puesto}</p>
 				{/if}
 			</div>
-		</div>
+		</Card>
 
 		{#if mensaje}
 			<div class="alert {mensajeTipo === 'success' ? 'alert-success' : 'alert-danger'}">
@@ -222,39 +232,35 @@
 		{/if}
 
 		<!-- Datos personales -->
-		<div class="card">
+		<Card>
 			<h3 class="section-title">Datos personales</h3>
 			<div class="field">
 				<label for="nombre">Nombre</label>
-				<input id="nombre" type="text" class="input" bind:value={nombre} />
+				<SpotlightInput id="nombre" name="nombre" type="text" bind:value={nombre} />
 			</div>
 			<div class="field">
 				<label for="email">Email</label>
-				<input id="email" type="email" class="input" bind:value={email} />
+				<SpotlightInput id="email" name="email" type="email" bind:value={email} />
 			</div>
-			<button class="btn btn-primary" onclick={guardarDatos} disabled={guardando}>
-				{guardando ? 'Guardando...' : 'Guardar datos'}
-			</button>
-		</div>
+			<CoolButton label="Guardar datos" onClick={guardarDatos} disabled={guardando} loading={guardando} />
+		</Card>
 
 		<!-- Cambiar contraseña -->
-		<div class="card">
+		<Card>
 			<h3 class="section-title">Cambiar contraseña</h3>
 			<div class="field">
 				<label for="pass-actual">Contraseña actual</label>
-				<input id="pass-actual" type="password" class="input" bind:value={passwordActual} />
+				<SpotlightInput id="pass-actual" name="pass-actual" type="password" bind:value={passwordActual} />
 			</div>
 			<div class="field">
 				<label for="pass-nueva">Contraseña nueva</label>
-				<input id="pass-nueva" type="password" class="input" bind:value={passwordNueva} />
+				<SpotlightInput id="pass-nueva" name="pass-nueva" type="password" bind:value={passwordNueva} />
 			</div>
-			<button class="btn btn-primary" onclick={cambiarPassword} disabled={guardando}>
-				{guardando ? 'Cambiando...' : 'Cambiar contraseña'}
-			</button>
-		</div>
+			<CoolButton label="Cambiar contraseña" onClick={cambiarPassword} disabled={guardando} loading={guardando} />
+		</Card>
 
 		<!-- Permisos (solo lectura) -->
-		<div class="card">
+		<Card>
 			<h3 class="section-title">Permisos</h3>
 			<div class="permisos-grid">
 				{#each Object.entries(perfil.permisos) as [key, val]}
@@ -264,10 +270,10 @@
 					</div>
 				{/each}
 			</div>
-		</div>
+		</Card>
 
 		<!-- Apariencia / Skin selector -->
-		<div class="card">
+		<Card>
 			<h3 class="section-title">Apariencia</h3>
 			<p style="font-size: var(--font-size-xs); color: var(--color-text-muted); margin: 0 0 0.75rem;">
 				Selecciona el diseño de la app. El cambio aplica a todos los usuarios.
@@ -287,20 +293,21 @@
 					</button>
 				{/each}
 			</div>
-		</div>
+		</Card>
 
 		<!-- Cerrar sesión -->
-		<div class="card">
-			<button class="btn btn-danger btn-block" onclick={cerrarSesion}>
+		<Card>
+			<Button variant="danger" fullWidth onclick={cerrarSesion}>
 				Cerrar sesión
-			</button>
-		</div>
+			</Button>
+		</Card>
 
 		<div class="version-info">
 			Admon v{APP_VERSION || '?'} | Shell v{SHELL_VERSION || '?'}
 		</div>
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.brand-col { display: flex; flex-direction: column; gap: 0; }

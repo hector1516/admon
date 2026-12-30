@@ -1,4 +1,5 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
 	import { Save, Bot, Package, Receipt, X, ArrowLeft, Clock, ClipboardList } from 'lucide-svelte';
 import HoldButton from '$lib/components/HoldButton.svelte';
 
@@ -10,6 +11,8 @@ import HoldButton from '$lib/components/HoldButton.svelte';
 import EmptyState from '$lib/components/EmptyState.svelte';
 import LoadingState from '$lib/components/LoadingState.svelte';
 import ErrorState from '$lib/components/ErrorState.svelte';
+import Button from '$lib/components/Button.svelte';
+import Card from '$lib/components/Card.svelte';
 
 	let { clave } = $props();
 
@@ -212,9 +215,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	}
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" on:click={() => navigate(`/cotizaciones/${clave}`)} title="Volver"><ArrowLeft size={16} /></button>
+		<Button variant="secondary" size="sm" onclick={() => navigate(`/cotizaciones/${clave}`)} title="Volver"><ArrowLeft size={16} /></Button>
 		<h1><ClipboardList size={20} /> Partidas {h ? folioFmt(h.folio ?? h.idLocal) : ''}</h1>
 	</div>
 
@@ -223,15 +227,15 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	{:else if error}
 		<ErrorState message={error} onRetry={cargar} />
 	{:else if error && !h}
-		<div class="card"><p style="color: var(--color-danger); margin: 0;">{error}</p></div>
+		<Card><p style="color: var(--color-danger); margin: 0;">{error}</p></Card>
 	{:else if h}
 		{#if bloqueado}
-			<div class="card" style="border-color: rgba(239,68,68,0.4);">
+			<Card style="border-color: rgba(239,68,68,0.4);">
 				<p style="margin: 0; font-size: var(--font-size-sm);">🔒 Cotización bloqueada (lista para facturar / facturada).</p>
-			</div>
+			</Card>
 		{/if}
 
-		<div class="card" style="margin-bottom: 0.75rem;">
+		<Card style="margin-bottom: 0.75rem;">
 			<div class="card-title">Partidas registradas ({items.length})</div>
 			{#if items.length === 0}
 				<p style="margin: 0; font-size: var(--font-size-sm); color: var(--color-text-muted);">
@@ -270,10 +274,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 				<div style="display: flex; justify-content: space-between;"><span style="color: var(--color-text-muted);">IVA 16%</span><strong>{fmtMXN(tots.iva)}</strong></div>
 				<div style="display: flex; justify-content: space-between; font-size: var(--font-size-base);"><span>Total</span><strong style="color: var(--color-primary-light);">{fmtMXN(tots.total)}</strong></div>
 			</div>
-		</div>
+		</Card>
 
 		{#if !bloqueado}
-			<div class="card">
+			<Card>
 				<div class="card-title">{editando == null ? '➕ Nueva partida' : `✏️ Modificar partida #${editando}`}</div>
 				<p class="hint">🇲🇽 Todos los montos de compra y flete en pesos mexicanos (MXN).</p>
 
@@ -333,9 +337,9 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 						<input id="pa-satuni" class="input" placeholder="Ej. H87" maxlength="3" bind:value={satUnidad} />
 					</div>
 				</div>
-				<button class="btn btn-secondary btn-block" on:click={onSugerirSat} disabled={satBusy || busy || !descripcion.trim()}>
+				<Button variant="secondary" fullWidth onclick={onSugerirSat} disabled={satBusy || busy || !descripcion.trim()}>
 					{satBusy ? 'Consultando…' : '<Bot size={16} /> Sugerir artículo y SAT por descripción'}
-				</button>
+				</Button>
 				{#if satInfo}
 					<p class="hint" style="margin-top: 0.35rem;"><Receipt size={16} /> {satInfo}</p>
 				{/if}
@@ -354,22 +358,23 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 				{/if}
 
 				{#if editando == null}
-					<button class="btn btn-primary btn-block" on:click={onGuardar} disabled={!formListo}>
+					<Button variant="primary" fullWidth onclick={onGuardar} disabled={!formListo}>
 						{busy ? 'Guardando…' : '<Save size={16} /> Guardar partida'}
-					</button>
+					</Button>
 				{:else}
 					<div class="grid-2" style="margin-bottom: 0.5rem;">
-						<button class="btn btn-secondary btn-block" on:click={limpiarForm}><X size={16} /> Cancelar</button>
-						<button class="btn btn-primary btn-block" on:click={onGuardar} disabled={!formListo}>
+						<Button variant="secondary" fullWidth onclick={limpiarForm}><X size={16} /> Cancelar</Button>
+						<Button variant="primary" fullWidth onclick={onGuardar} disabled={!formListo}>
 							{busy ? 'Guardando…' : '<Save size={16} /> Guardar cambios'}
-						</button>
+						</Button>
 					</div>
 					<HoldButton label="Eliminar partida" onConfirm={onEliminar} disabled={busy} size="md" block={true} />
 				{/if}
-			</div>
+			</Card>
 		{/if}
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.card-title { font-weight: 700; font-size: var(--font-size-base); margin-bottom: 0.25rem; }

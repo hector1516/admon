@@ -1,4 +1,7 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
+	import Button from '$lib/components/Button.svelte';
+	import Card from '$lib/components/Card.svelte';
 	import { onMount } from 'svelte';
 	import { navigate } from '$lib/router.js';
 	import { auth } from '$lib/stores/auth.js';
@@ -54,11 +57,12 @@
 	});
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" onclick={() => navigate('/dashboard')} aria-label="Volver">
+		<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} aria-label="Volver">
 			<ArrowLeft size={16} />
-		</button>
+		</Button>
 		<h1><Clock size={20} /> Asistencia</h1>
 	</div>
 
@@ -79,11 +83,11 @@
 	{:else if activeTab === 'horarios'}
 		<AsistenciaHorarios />
 	{:else if loading}
-		<div class="card"><p class="dim">Cargando…</p></div>
+		<Card><p class="dim">Cargando…</p></Card>
 	{:else if error}
-		<div class="card"><p class="err">{error}</p></div>
+		<Card><p class="err">{error}</p></Card>
 	{:else if activeTab === 'reportes'}
-		<div class="card">
+		<Card>
 			<h2>Reportes de horas extras</h2>
 			{#if reportes.length === 0}
 				<p class="dim">No hay reportes de horas extras.</p>
@@ -100,17 +104,17 @@
 									{r.Estatus}
 								</span>
 							</div>
-							<button class="btn btn-sm btn-secondary" onclick={() => verPdf(r.Id)}>
+							<Button variant="secondary" size="sm" onclick={() => verPdf(r.Id)}>
 								<FileText size={14} /> PDF
-							</button>
+							</Button>
 						</div>
 					{/each}
 				</div>
 			{/if}
-		</div>
+		</Card>
 	{:else if activeTab === 'config'}
 		{#each configs as c (c.Anio)}
-			<div class="card">
+			<Card>
 				<h2>LFT {c.Anio}</h2>
 				<div class="config">
 					{#each [
@@ -129,10 +133,11 @@
 						<div class="config-row"><span>{par[0]}</span><span>{par[1]}</span></div>
 					{/each}
 				</div>
-			</div>
+			</Card>
 		{/each}
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.page {

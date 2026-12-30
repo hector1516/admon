@@ -152,6 +152,17 @@ def ia_send_mensaje(id_conversacion: int, body: IaMensajeCreate, current_user: d
         """, (id_conversacion, body.contenido))
         conn.commit()
 
+        # Puntos ECCSA Legends: usar ECCSA IA durante el día
+        try:
+            from api.routers.passkeys import legends_registrar_metrica
+            from tz_mx import now_mx
+            legends_registrar_metrica(
+                current_user["id"], "uso_ia_diario",
+                referencia_id=int(now_mx().strftime("%Y%m%d")),
+            )
+        except Exception:
+            pass
+
         # 2. Obtener config IA (api_key + model)
         # OJO: la columna se llama `Model` (no `Modelo`) en HUB_AiConfig.
         cursor.execute("SELECT ApiKey, Model FROM HUB_AiConfig WHERE Id = 1")

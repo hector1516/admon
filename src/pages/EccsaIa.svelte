@@ -1,4 +1,5 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
 	import { Smartphone, Trash2 , ArrowLeft, ArrowRight } from 'lucide-svelte';
 	import { isoLocal } from '$lib/fechas';
 
@@ -236,6 +237,7 @@ function formatearFecha(fecha) {
 	});
 </script>
 
+<BlurFade>
 <div class="chat-page">
 	<!-- Header del chat (estilo app de mensajería) -->
 	<header class="chat-header">
@@ -341,6 +343,7 @@ function formatearFecha(fecha) {
 		<div class="input-hint">ECCSA IA puede cometer errores; verifica los datos importantes.</div>
 	</footer>
 </div>
+</BlurFade>
 
 <style>
 	.chat-page {

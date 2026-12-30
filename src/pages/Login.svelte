@@ -4,6 +4,7 @@
 	import { onMount } from 'svelte';
 	import { navigate } from '$lib/router.js';
 	import { auth } from '$lib/stores/auth.js';
+	import { theme } from '$lib/stores/theme.js';
 	import {
 		passkeySupported,
 		hasPasskeyFlag,
@@ -11,22 +12,22 @@
 		registerPasskey,
 		randomDeviceName
 	} from '$lib/passkey.js';
-import AuroraBackground from '$lib/components/effects/AuroraBackground.svelte';
-import TextGenerate from '$lib/components/effects/TextGenerate.svelte';
+	import SpotlightInput from '$lib/components/SpotlightInput.svelte';
+	import Button from '$lib/components/Button.svelte';
+	import CoolButton from '$lib/components/CoolButton.svelte';
+	import BlurFade from '$lib/components/BlurFade.svelte';
+	import TextGenerate from '$lib/components/effects/TextGenerate.svelte';
 
 	let email = $state('');
 	let password = $state('');
 	let error = $state('');
 	let loading = $state(false);
 	let privateMode = $state(false);
-	// passkey-first (estilo Field): 'auto' intenta biometría al abrir;
-	// 'password' muestra el form; 'suggest' ofrece crear la passkey 1a vez.
 	let mode = $state('password');
 	let pkSupported = $state(false);
 	let suggestLoading = $state(false);
 	let suggestName = $state('');
 
-	// Detectar navegación privada: localStorage no persiste ahí
 	try {
 		localStorage.setItem('__t', '1');
 		if (localStorage.getItem('__t') !== '1') privateMode = true;
@@ -44,14 +45,12 @@ import TextGenerate from '$lib/components/effects/TextGenerate.svelte';
 				navigate('/dashboard', { replace: true });
 				return;
 			} catch {
-				// Cancelado o fallo: caer al login normal
 				mode = 'password';
 			}
 		}
 	});
 
 	function afterPasswordLogin() {
-		// Sin passkey en este equipo: sugerir crearla (label = Nickname si existe)
 		if (pkSupported && !hasPasskeyFlag() && !privateMode) {
 			let nick = '';
 			try {
@@ -117,88 +116,87 @@ import TextGenerate from '$lib/components/effects/TextGenerate.svelte';
 	}
 </script>
 
-<AuroraBackground class="login-page">
-	<div class="login-page-inner">
-	<div class="login-card">
-		<img class="logo-img" src="/admon_logo.png" alt="Admon ECCSA" loading="lazy" />
-		<h1><TextGenerate text="ADMON" /></h1>
-		<p class="subtitle">ECCSA AUTOMATION</p>
+<div class="login-page">
+	<div class="login-bg" aria-hidden="true"></div>
+	<BlurFade delay={0.05}>
+		<div class="login-card">
+			<img class="logo-img" src="/admon_logo.png" alt="Admon ECCSA" loading="lazy" />
+			<h1><TextGenerate text="ADMON" /></h1>
+			<p class="subtitle">ECCSA AUTOMATION</p>
 
-		{#if privateMode}
-			<div class="error"><AlertTriangle size={15} /> Estás en navegación privada: la sesión NO se guardará al cerrar el navegador. Abre en una pestaña normal para mantener la sesión.</div>
-		{/if}
-
-		{#if mode === 'auto'}
-			<p class="auto-wait">🔐 Esperando tu huella / Face ID...</p>
-			<button type="button" class="btn btn-secondary btn-block" on:click={() => { mode = 'password'; }}>
-				Usar contraseña
-			</button>
-		{:else if mode === 'suggest'}
-			<div class="suggest">
-				<div style="font-size: var(--font-size-3xl)">🔐</div>
-				<p><strong>Entra más rápido la próxima vez.</strong><br />Crea tu passkey y usa tu huella o Face ID en este equipo.<br />Se llamará: <strong>“{suggestName}”</strong></p>
-				{#if error}
-					<div class="error">{error}</div>
-				{/if}
-				<button type="button" class="btn btn-primary btn-block" on:click={createPasskey} disabled={suggestLoading}>
-					{suggestLoading ? 'Creando...' : '<Lock size={16} /> Crear mi passkey'}
-				</button>
-				<button type="button" class="btn btn-secondary btn-block" style="margin-top:0.5rem" on:click={() => navigate('/dashboard', { replace: true })}>
-					Ahora no
-				</button>
-			</div>
-		{:else}
-			{#if pkSupported && !privateMode}
-				<button type="button" class="btn btn-primary btn-block" style="margin-bottom:1rem" on:click={usePasskey} disabled={loading}>
-					<Lock size={16} /> Entrar con passkey
-				</button>
-				<p class="divider">o con contraseña</p>
+			{#if privateMode}
+				<div class="error"><AlertTriangle size={15} /> Estás en navegación privada: la sesión NO se guardará al cerrar el navegador. Abre en una pestaña normal para mantener la sesión.</div>
 			{/if}
 
-			<form on:submit={(e) => { e.preventDefault(); login(); }}>
-				<div class="field">
-					<label for="email">Usuario o Correo:</label>
-					<input
-						id="email"
-						type="email"
-						class="input"
-						placeholder="usuario@ecc-ssa.com.mx o usuario@ecc-sa.com.mx"
-						autocomplete="username"
-						bind:value={email}
-					/>
+			{#if mode === 'auto'}
+				<p class="auto-wait">🔐 Esperando tu huella / Face ID...</p>
+				<Button variant="secondary" fullWidth type="button" onclick={() => { mode = 'password'; }}>
+					Usar contraseña
+				</Button>
+			{:else if mode === 'suggest'}
+				<div class="suggest">
+					<div style="font-size: var(--font-size-3xl)">🔐</div>
+					<p><strong>Entra más rápido la próxima vez.</strong><br />Crea tu passkey y usa tu huella o Face ID en este equipo.<br />Se llamará: <strong>“{suggestName}”</strong></p>
+					{#if error}
+						<div class="error">{error}</div>
+					{/if}
+					<Button variant="primary" fullWidth type="button" onclick={createPasskey} disabled={suggestLoading}>
+						{suggestLoading ? 'Creando...' : 'Crear mi passkey'}
+					</Button>
+					<Button variant="secondary" fullWidth type="button" style="margin-top:0.5rem" onclick={() => navigate('/dashboard', { replace: true })}>
+						Ahora no
+					</Button>
 				</div>
-
-				<div class="field">
-					<label for="password">Contraseña:</label>
-					<input
-						id="password"
-						type="password"
-						class="input"
-						placeholder="Ingrese su contraseña"
-						autocomplete="current-password"
-						bind:value={password}
-					/>
-				</div>
-
-				{#if error}
-					<div class="error" style="margin-top:1rem;">
-						{error}
-					</div>
+			{:else}
+				{#if pkSupported && !privateMode}
+					<Button variant="primary" fullWidth type="button" style="margin-bottom:1rem" onclick={usePasskey} disabled={loading}>
+						<Lock size={16} /> Entrar con passkey
+					</Button>
+					<p class="divider">o con contraseña</p>
 				{/if}
 
-				<div class="field" style="margin-top:1rem;">
-					<button type="submit" class="btn btn-primary btn-block" disabled={loading}>
-						{loading ? 'Verificando…' : '<Key size={16} /> Ingresar'}
-					</button>
-				</div>
-				<button type="button" class="btn btn-secondary btn-block" style="margin-top:0.5rem" on:click={limpiar}>
-					<ArrowLeft size={16} /> Limpiar
-				</button>
-			</form>
-		{/if}
-	</div>
+				<form onsubmit={(e) => { e.preventDefault(); login(); }}>
+					<div class="field">
+						<SpotlightInput
+							label="Usuario o Correo:"
+							type="email"
+							id="email"
+							name="email"
+							placeholder="usuario@ecc-ssa.com.mx o usuario@ecc-sa.com.mx"
+							autocomplete="username"
+							bind:value={email}
+						/>
+					</div>
+
+					<div class="field">
+						<SpotlightInput
+							label="Contraseña:"
+							type="password"
+							id="password"
+							name="password"
+							placeholder="Ingrese su contraseña"
+							autocomplete="current-password"
+							bind:value={password}
+						/>
+					</div>
+
+					{#if error}
+						<div class="error" style="margin-top:1rem;">
+							{error}
+						</div>
+					{/if}
+
+					<div class="field" style="margin-top:1rem;">
+						<CoolButton label={loading ? 'Verificando…' : 'Ingresar'} onClick={() => {}} disabled={loading} loading={loading} />
+					</div>
+					<Button variant="secondary" fullWidth type="button" style="margin-top:0.5rem" onclick={limpiar}>
+						<ArrowLeft size={16} /> Limpiar
+					</Button>
+				</form>
+			{/if}
+		</div>
+	</BlurFade>
 </div>
-</AuroraBackground>
 
 <style>
 	.login-page {
@@ -207,12 +205,27 @@ import TextGenerate from '$lib/components/effects/TextGenerate.svelte';
 		align-items: center;
 		justify-content: center;
 		padding: 1.5rem;
-		background: transparent;
+		position: relative;
+		overflow: hidden;
+		background: var(--color-bg);
+	}
+	.login-bg {
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(ellipse at top, var(--color-accent-muted), transparent 60%);
+		pointer-events: none;
 	}
 	.login-card {
 		width: 100%;
 		max-width: 360px;
 		text-align: center;
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-radius: 16px;
+		padding: 2rem 1.5rem;
+		box-shadow: var(--shadow-md);
+		position: relative;
+		z-index: 1;
 	}
 	.logo-img {
 		width: 120px;
@@ -226,6 +239,7 @@ import TextGenerate from '$lib/components/effects/TextGenerate.svelte';
 		font-weight: 700;
 		margin: 0 0 0.15rem;
 		letter-spacing: 1px;
+		color: var(--color-text);
 	}
 	.subtitle {
 		color: var(--color-text-muted);
@@ -243,8 +257,8 @@ import TextGenerate from '$lib/components/effects/TextGenerate.svelte';
 		padding: 1.5rem 0;
 	}
 	.suggest {
-		background: rgba(59, 130, 246, 0.08);
-		border: 1px solid rgba(59, 130, 246, 0.3);
+		background: var(--color-accent-muted);
+		border: 1px solid var(--color-border);
 		border-radius: 12px;
 		padding: 1.25rem 1rem;
 	}
@@ -255,7 +269,7 @@ import TextGenerate from '$lib/components/effects/TextGenerate.svelte';
 		margin: 0 0 1rem;
 	}
 	.error {
-		background: rgba(239, 68, 68, 0.1);
+		background: rgba(234, 67, 53, 0.1);
 		color: var(--color-danger);
 		padding: 0.75rem;
 		border-radius: 8px;

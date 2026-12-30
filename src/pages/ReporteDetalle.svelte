@@ -1,4 +1,8 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
+	import Button from '$lib/components/Button.svelte';
+	import Card from '$lib/components/Card.svelte';
+	import Input from '$lib/components/Input.svelte';
 	import { Save, Trash2, Upload, Brush, FileText, X, ArrowLeft, Pencil, ClipboardList, Camera, Mail, Users } from 'lucide-svelte';
 import HoldButton from '$lib/components/HoldButton.svelte';
 
@@ -313,9 +317,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	}
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" on:click={() => navigate('/reportes')} title="Volver"><ArrowLeft size={16} /></button>
+		<Button variant="secondary" size="sm" onclick={() => navigate('/reportes')} title="Volver"><ArrowLeft size={16} /></Button>
 		<h1><ClipboardList size={20} /> {reporte.Folio || 'Cargando…'}</h1>
 		<div style="flex:1"></div>
 		{#if reporte.Folio}
@@ -341,28 +346,28 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		{/if}
 
 		<!-- Datos principales -->
-		<div class="card" style="margin-bottom: 0.75rem;">
+		<Card style="margin-bottom: 0.75rem;">
 			<div class="card-title"><FileText size={16} /> Datos del reporte</div>
 
 			{#if editando}
 				<div class="grid-2">
 					<div class="field">
 						<label>Cliente *</label>
-						<input class="input" bind:value={editForm.cliente} />
+						<Input bind:value={editForm.cliente} />
 					</div>
 					<div class="datetime-group">
 						<div class="datetime-label">Inicio</div>
 						<div class="datetime-row">
-							<input class="input" type="date" bind:value={editForm.fecha} />
-							<input class="input" type="time" bind:value={editForm.fecha_inicio} />
+							<Input type="date" bind:value={editForm.fecha} />
+							<Input type="time" bind:value={editForm.fecha_inicio} />
 						</div>
 					</div>
 
 					<div class="datetime-group">
 						<div class="datetime-label">Fin</div>
 						<div class="datetime-row">
-							<input class="input" type="date" bind:value={editForm.fecha} />
-							<input class="input" type="time" bind:value={editForm.fecha_fin} />
+							<Input type="date" bind:value={editForm.fecha} />
+							<Input type="time" bind:value={editForm.fecha_fin} />
 						</div>
 					</div>
 				</div>
@@ -377,12 +382,12 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 							</select>
 						{/if}
 						{#if tecnicosHub.length === 0 || editForm.contacto === '__custom'}
-							<input class="input" bind:value={editForm.contacto} placeholder="Nombre del contacto" />
+							<Input bind:value={editForm.contacto} placeholder="Nombre del contacto" />
 						{/if}
 					</div>
 					<div class="field">
 						<label>Correo</label>
-						<input type="email" class="input" bind:value={editForm.correo_contacto} />
+						<Input type="email" bind:value={editForm.correo_contacto} />
 					</div>
 				</div>
 				<div class="field">
@@ -395,7 +400,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 				</div>
 				<div class="field">
 					<label>Máquina / Línea</label>
-					<input class="input" bind:value={editForm.maquina_linea} />
+					<Input bind:value={editForm.maquina_linea} />
 				</div>
 				<div class="field">
 					<label>Descripción *</label>
@@ -406,9 +411,9 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 					<textarea class="input" bind:value={editForm.notas} rows="2"></textarea>
 				</div>
 				<div class="grid-4">
-					<div class="field"><label>Hora inicio</label><input type="time" class="input" bind:value={editForm.fecha_inicio} /></div>
-					<div class="field"><label>Hora fin</label><input type="time" class="input" bind:value={editForm.fecha_fin} /></div>
-					<div class="field"><label>Traslado (h)</label><input type="number" step="0.5" min="0" class="input" bind:value={editForm.tiempo_traslado} /></div>
+					<div class="field"><label>Hora inicio</label><Input type="time" bind:value={editForm.fecha_inicio} /></div>
+					<div class="field"><label>Hora fin</label><Input type="time" bind:value={editForm.fecha_fin} /></div>
+					<div class="field"><label>Traslado (h)</label><Input type="number" step="0.5" min="0" bind:value={editForm.tiempo_traslado} /></div>
 					<div class="field"><label>Comida</label><select class="input" bind:value={editForm.tiempo_comida}><option value="0">No</option><option value="1">Sí</option></select></div>
 				</div>
 				<div class="field">
@@ -428,8 +433,8 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 					</div>
 				</div>
 				<div class="grid-2">
-					<button class="btn btn-secondary btn-block" on:click={() => { editando = false; editForm = { ...editForm }; }}><X size={16} /> Cancelar</button>
-					<button class="btn btn-primary btn-block" on:click={guardarCambios} disabled={busy}><Save size={16} /> Guardar</button>
+					<Button variant="secondary" fullWidth onclick={() => { editando = false; editForm = { ...editForm }; }}><X size={16} /> Cancelar</Button>
+					<Button variant="primary" fullWidth onclick={guardarCambios} disabled={busy}><Save size={16} /> Guardar</Button>
 				</div>
 			{:else}
 				<div class="grid-2" style="font-size: var(--font-size-sm);">
@@ -456,15 +461,15 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 					<div style="white-space: pre-wrap; margin-top: 0.25rem; color: var(--color-text-muted);">{reporte.Notas || '-'}</div>
 				</div>
 				<div class="grid-3" style="margin-top: 0.75rem;">
-					<button class="btn btn-primary btn-sm" on:click={() => { editForm = { ...editForm }; editando = true; }}><Pencil size={16} /> Editar</button>
-					<button class="btn btn-secondary btn-sm" on:click={abrirPDF}><FileText size={16} /> Ver PDF</button>
+					<Button variant="primary" size="sm" onclick={() => { editForm = { ...editForm }; editando = true; }}><Pencil size={16} /> Editar</Button>
+					<Button variant="secondary" size="sm" onclick={abrirPDF}><FileText size={16} /> Ver PDF</Button>
 					<HoldButton label="Eliminar" onConfirm={eliminar} disabled={busy} size="sm" />
 				</div>
 			{/if}
-		</div>
+		</Card>
 
 		<!-- Ingenieros adicionales -->
-		<div class="card" style="margin-bottom: 0.75rem;">
+		<Card style="margin-bottom: 0.75rem;">
 			<div class="card-title"><Users size={16} /> Ingenieros del reporte</div>
 			<div style="font-size: var(--font-size-sm);">
 				<strong>Responsable:</strong> {reporte.Tecnico}
@@ -481,14 +486,14 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 					</ul>
 				</div>
 			{/if}
-		</div>
+		</Card>
 
 		<!-- Fotos -->
-		<div class="card" style="margin-bottom: 0.75rem;">
+		<Card style="margin-bottom: 0.75rem;">
 			<div class="card-title"><Camera size={16} /> Fotos ({fotos.length})</div>
 			<div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
-				<input type="file" accept="image/*" on:change={handleFileSelect} class="input" style="flex: 1; min-width: 180px;" disabled={busy} />
-				<button class="btn btn-primary btn-sm" on:click={subirFoto} disabled={busy || !nuevaFoto}><Upload size={16} /> Subir</button>
+				<Input type="file" accept="image/*" onchange={handleFileSelect} style="flex: 1; min-width: 180px;" disabled={busy} />
+				<Button variant="primary" size="sm" onclick={subirFoto} disabled={busy || !nuevaFoto}><Upload size={16} /> Subir</Button>
 			</div>
 			{#if nuevaFotoPreview}
 				<div style="margin-bottom: 0.5rem;">
@@ -502,44 +507,45 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 					{#each fotos as f}
 						<div style="position: relative; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden;">
 							<img src="data:image/jpeg;base64,{f.base64}" alt="Foto {f.orden}" style="width: 100%; aspect-ratio: 4/3; object-fit: cover;" loading="lazy" />
-							<button class="btn btn-sm btn-danger" style="position: absolute; top: 4px; right: 4px; padding: 0.2rem 0.4rem; font-size: var(--font-size-2xs);" on:click={() => borrarFoto(f.id)}><Trash2 size={16} /></button>
+							<Button variant="danger" size="sm" style="position: absolute; top: 4px; right: 4px; padding: 0.2rem 0.4rem; font-size: var(--font-size-2xs);" onclick={() => borrarFoto(f.id)}><Trash2 size={16} /></Button>
 						</div>
 					{/each}
 				</div>
 			{/if}
-		</div>
+		</Card>
 
 		<!-- Firma -->
-		<div class="card" style="margin-bottom: 0.75rem;">
+		<Card style="margin-bottom: 0.75rem;">
 			<div class="card-title">✍️ Firma de conformidad {reporte.FirmaConformidad ? '(FIRMADO)' : ''}</div>
 			{#if firmando}
 				<canvas bind:this={canvasRef} width="100%" height="200" style="border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-white); touch-action: none;" on:pointerdown={onPointerDown} on:pointermove={onPointerMove} on:pointerup={onPointerUp} on:pointerleave={onPointerUp}></canvas>
 				<div class="grid-3" style="margin-top: 0.5rem;">
-					<button class="btn btn-secondary btn-sm" on:click={limpiarFirma}><Brush size={16} /> Limpiar</button>
-					<button class="btn btn-secondary btn-sm" on:click={() => firmando = false}><X size={16} /> Cancelar</button>
-					<button class="btn btn-primary btn-sm" on:click={guardarFirma} disabled={busy}><Save size={16} /> Guardar firma</button>
+					<Button variant="secondary" size="sm" onclick={limpiarFirma}><Brush size={16} /> Limpiar</Button>
+					<Button variant="secondary" size="sm" onclick={() => firmando = false}><X size={16} /> Cancelar</Button>
+					<Button variant="primary" size="sm" onclick={guardarFirma} disabled={busy}><Save size={16} /> Guardar firma</Button>
 				</div>
 			{:else if reporte.FirmaConformidad}
 				<img src="data:image/png;base64,{reporte.FirmaConformidad}" alt="Firma" style="max-width: 100%; border: 1px solid var(--color-border); border-radius: 8px;" loading="lazy" />
 			{:else}
-				<button class="btn btn-primary btn-block" on:click={startFirma} disabled={busy}><Pencil size={16} /> Firmar ahora</button>
+				<Button variant="primary" fullWidth onclick={startFirma} disabled={busy}><Pencil size={16} /> Firmar ahora</Button>
 			{/if}
-		</div>
+		</Card>
 
 		<!-- Enviar PDF -->
-		<div class="card">
+		<Card>
 			<div class="card-title"><Mail size={16} /> Enviar PDF por email</div>
 			<div class="grid-2" style="align-items: end;">
 				<div class="field" style="margin-bottom: 0;">
 					<label for="email_env">Destinatario</label>
-					<input id="email_env" type="email" class="input" bind:value={emailEnviar} placeholder="cliente@dominio.com" />
+					<Input id="email_env" type="email" bind:value={emailEnviar} placeholder="cliente@dominio.com" />
 				</div>
-				<button class="btn btn-primary btn-sm" style="height: 38px;" on:click={enviarPDF} disabled={enviando || !emailEnviar.trim()}><Upload size={16} /> Enviar</button>
+				<Button variant="primary" size="sm" style="height: 38px;" onclick={enviarPDF} disabled={enviando || !emailEnviar.trim()}><Upload size={16} /> Enviar</Button>
 			</div>
 			<p class="hint">Se adjunta el PDF del reporte. Si hay firma, se incluye en el PDF.</p>
-		</div>
+		</Card>
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.tech-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }

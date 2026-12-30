@@ -1,11 +1,15 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
 	import { onMount } from 'svelte';
+	import Button from '$lib/components/Button.svelte';
 	import { navigate } from '$lib/router.js';
 import { Phone, ArrowLeft, Plus, Timer, Wrench } from 'lucide-svelte';
 	import { auth } from '$lib/stores/auth.js';
 	import { online } from '$lib/stores/online.js';
 	import Paginacion from '$lib/components/Paginacion.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
+	import Card from '$lib/components/Card.svelte';
+	import Input from '$lib/components/Input.svelte';
 	import LoadingState from '$lib/components/LoadingState.svelte';
 	import ErrorState from '$lib/components/ErrorState.svelte';
 	import { logError, ERROR_CODES } from '$lib/audit.js';
@@ -102,25 +106,26 @@ import { Phone, ArrowLeft, Plus, Timer, Wrench } from 'lucide-svelte';
 	}
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" on:click={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></button>
+		<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
 		<h1><Wrench size={20} /> Reportes de Servicio</h1>
 		<div style="flex:1"></div>
-		<button class="btn btn-primary btn-sm" on:click={nuevo} title="Nuevo reporte"><Plus size={16} /> Nuevo</button>
+		<Button variant="primary" size="sm" onclick={nuevo} title="Nuevo reporte"><Plus size={16} /> Nuevo</Button>
 	</div>
 
-	<div class="card" style="margin-bottom: 0.75rem;">
+	<Card style="margin-bottom: 0.75rem;">
 		<div class="grid-2" style="gap: 0.5rem;">
-			<input class="input" placeholder="Buscar folio, cliente, contacto…" bind:value={busqueda} />
-			<input class="input" placeholder="Filtrar por ingeniero…" bind:value={filtroTecnico} on:input={() => cargar()} />
+			<Input placeholder="Buscar folio, cliente, contacto…" bind:value={busqueda} />
+			<Input placeholder="Filtrar por ingeniero…" bind:value={filtroTecnico} on:input={() => cargar()} />
 		</div>
-	</div>
+	</Card>
 
 	{#if !$online}
-		<div class="card" style="margin-bottom: 0.75rem; border-color: rgba(239,68,68,0.4);">
+		<Card style="margin-bottom: 0.75rem; border-color: rgba(239,68,68,0.4);">
 			<p style="margin: 0; font-size: var(--font-size-sm);">📡 Lista maestra: requiere conexión.</p>
-		</div>
+		</Card>
 	{/if}
 
 	{#if error}
@@ -168,6 +173,7 @@ import { Phone, ArrowLeft, Plus, Timer, Wrench } from 'lucide-svelte';
 		<Paginacion total={filtrados.length} bind:pagina porPagina={POR_PAGINA} etiqueta="reportes" />
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.msg { padding: 0.6rem 0.75rem; border-radius: 8px; font-size: var(--font-size-sm); margin-bottom: 0.75rem; }

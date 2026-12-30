@@ -30,6 +30,49 @@ except Exception as e:
     import logging
     logging.getLogger("usage_tracker").warning(f"No se pudo registrar middleware de tracking: {e}")
 
+# --- Seguridad: Rate limiting + Headers (Fase 3) ---
+import time as _time
+from collections import defaultdict
+
+_rate_limit_store = defaultdict(list)
+_RATE_LIMIT_WINDOW = 60  # segundos
+_RATE_LIMIT_MAX = 10     # requests por ventana
+_RATE_LIMIT_BLOCK = 300  # segundos de bloqueo
+_rate_limit_blocked = {}
+
+@app.middleware("http")
+async def security_middleware(request, call_next):
+    # Rate limiting para endpoints de auth
+    path = request.url.path
+    if path in ("/api/token", "/api/login"):
+        client_ip = request.client.host if request.client else "unknown"
+        now = _time.time()
+        # Verificar bloqueo
+        if client_ip in _rate_limit_blocked and now < _rate_limit_blocked[client_ip]:
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "Demasiados intentos. Intenta de nuevo en unos minutos."}
+            )
+        # Limpiar ventana
+        _rate_limit_store[client_ip] = [t for t in _rate_limit_store[client_ip] if now - t < _RATE_LIMIT_WINDOW]
+        if len(_rate_limit_store[client_ip]) >= _RATE_LIMIT_MAX:
+            _rate_limit_blocked[client_ip] = now + _RATE_LIMIT_BLOCK
+            return JSONResponse(
+                status_code=429,
+                content={"detail": "Demasiados intentos. Intenta de nuevo en unos minutos."}
+            )
+        _rate_limit_store[client_ip].append(now)
+
+    response = await call_next(request)
+
+    # Security headers
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'"
+
+    return response
+
 # Caché de respuestas GET: la BD está sin RAM, así que no se le piden dos veces
 # las mismas consultas. Ver api/response_cache.py.
 try:
@@ -46,6 +89,17 @@ except Exception as e:
 from fastapi.middleware.gzip import GZipMiddleware  # noqa: E402
 
 app.add_middleware(GZipMiddleware, minimum_size=1024)
+
+# Bonos ECCSA Legends por uso real de Admon (en segundo plano).
+try:
+    from api import usage_bonus as _usage_bonus
+
+    @app.on_event("startup")
+    def _start_usage_bonus():
+        _usage_bonus.start()
+except Exception as e:
+    import logging
+    logging.getLogger("usage_bonus").warning(f"No se pudo registrar worker de bonos: {e}")
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/token")
 
@@ -257,6 +311,8 @@ from api.routers import reportes as reportes_router
 app.include_router(reportes_router.router)
 from api.routers import pantalla as pantalla_router
 app.include_router(pantalla_router.router)
+from api.routers import compras as compras_router
+app.include_router(compras_router.router)
 from api.routers import dashboard as dashboard_router
 app.include_router(dashboard_router.router)
 from api.routers import pdf as pdf_router
@@ -264,8 +320,12 @@ app.include_router(pdf_router.router)
 from api.routers import asistencia as asistencia_router
 from api.routers import mi_asistencia as mi_asistencia_router
 from api.routers import vales_salud as vales_salud_router
+from api.routers import guardias as guardias_router
+from api.routers import asistencia_semanal as asistencia_semanal_router
 app.include_router(asistencia_router.router)
 app.include_router(mi_asistencia_router.router, prefix="/api/mi-asistencia", tags=["mi-asistencia"])
+app.include_router(guardias_router.router, tags=["guardias"])
+app.include_router(asistencia_semanal_router.router, tags=["asistencia-semanal"])
 app.include_router(vales_salud_router.router, tags=["vales-salud"])
 from api.routers import automoviles as automoviles_router
 app.include_router(automoviles_router.router)
@@ -1524,7 +1584,7 @@ try:
     _has_spa = _dist.is_dir() and (_dist / "index.html").exists()
     _NO_STORE = {"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"}
     _NO_STORE_FILES = {"index.html"}
-    _SPA_ROUTES = {"login", "dashboard", "cotizaciones", "cotizaciones_materiales", "usuarios", "admin", "config", "clientes", "registro_reportes", "registro_reportes/", "ia", "legends", "tickets_oxxogas", "kilometros", "notas", "panel", "pantalla_tv", "perfil", "busqueda", "estatus_servicios", "bitacora", "automoviles", "mi_asistencia", "asistencia"}
+    _SPA_ROUTES = {"compras", "login", "dashboard", "cotizaciones", "cotizaciones_materiales", "usuarios", "admin", "config", "clientes", "registro_reportes", "registro_reportes/", "ia", "legends", "tickets_oxxogas", "kilometros", "notas", "panel", "pantalla_tv", "perfil", "busqueda", "estatus_servicios", "bitacora", "automoviles", "asistencia"}
 
     def _spa_file(name: str):
         return FileResponse(str(_dist / name))

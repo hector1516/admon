@@ -1,4 +1,5 @@
 <script>
+import Card from '$lib/components/Card.svelte';
 	import { onMount } from 'svelte';
 import { ArrowLeft, Scale } from 'lucide-svelte';
 	import { navigate } from '$lib/router.js';
@@ -71,7 +72,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	{:else if error}
 		<ErrorState message={error} onRetry={cargar} />
 	{:else if error}
-		<div class="card"><p style="color: var(--color-danger); margin: 0;">{error}</p></div>
+		<Card><p style="color: var(--color-danger); margin: 0;">{error}</p></Card>
 	{:else}
 		<!-- Selector de cotizaciones -->
 		<div class="selector">

@@ -50,6 +50,15 @@ METRICAS: dict[str, int] = {
     "servicio": 0,          # se calcula por horas trabajadas
     "firma_remota": 8,
     "racha_dia": 3,         # bonus diario, lo otorga el auditor
+    # Actividad y uso de Admon (medidos por HUB_ApiUsage / ECCSA IA)
+    "actividad_diaria": 2,
+    "uso_ia_diario": 3,
+    "uso_admon_diario": 2,
+    "sesion_admon_larga": 5,
+    # Asistencia por red (wa_asistencia): llegar temprano y salir temprano
+    # valen mucho.
+    "asistencia_temprana": 20,
+    "salida_temprana": 20,
     "vale_generado": -2,    # solo cuando el vale queda GENERADO/CERRADO
     "comida_reporte": -1,
     # Métricas de oficina (Admon)
@@ -107,6 +116,36 @@ METRICAS_INFO: dict[str, dict[str, Any]] = {
         "nombre": "Racha diaria", "icono": "🔥", "tipo": "positivo",
         "descripcion": "Un bonus por mantener actividad día con día.",
         "como": "Haz al menos una actividad positiva cada día.",
+    },
+    "actividad_diaria": {
+        "nombre": "Actividad diaria", "icono": "📅", "tipo": "positivo",
+        "descripcion": "Bonus por usar Admon durante el día.",
+        "como": "Registra actividad real en la app.",
+    },
+    "uso_ia_diario": {
+        "nombre": "Uso de ECCSA IA", "icono": "🤖", "tipo": "positivo",
+        "descripcion": "Usar ECCSA IA durante el día.",
+        "como": "Envía al menos un mensaje a ECCSA IA.",
+    },
+    "uso_admon_diario": {
+        "nombre": "Uso de Admon", "icono": "💻", "tipo": "positivo",
+        "descripcion": "Uso activo de Admon durante el día.",
+        "como": "Registra al menos 15 peticiones o 5 minutos de actividad.",
+    },
+    "sesion_admon_larga": {
+        "nombre": "Sesión larga en Admon", "icono": "⏱️", "tipo": "positivo",
+        "descripcion": "Mantenerse trabajando en Admon por 30 minutos o más.",
+        "como": "La primera y última petición del día deben separarse 30+ minutos.",
+    },
+    "asistencia_temprana": {
+        "nombre": "Llegada temprana", "icono": "⏰", "tipo": "positivo",
+        "descripcion": "Llegar a la oficina al menos 20 minutos antes de la hora esperada.",
+        "como": "Tu primer escaneo del día debe ser temprano.",
+    },
+    "salida_temprana": {
+        "nombre": "Salida temprana", "icono": "🚪", "tipo": "positivo",
+        "descripcion": "Salir de la oficina al menos 15 minutos antes de la hora de salida.",
+        "como": "Tu último escaneo del día debe ser antes de la hora de salida.",
     },
     "vale_generado": {
         "nombre": "Vale generado", "icono": "⛽", "tipo": "negativo",

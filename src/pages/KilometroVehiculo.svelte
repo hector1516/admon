@@ -1,5 +1,6 @@
 <script>
-	import { ArrowLeft, CircleDot, AlertTriangle, Ticket } from 'lucide-svelte';
+	import BlurFade from '$lib/components/BlurFade.svelte';
+import Button from '$lib/components/Button.svelte';	import { ArrowLeft, CircleDot, AlertTriangle, Ticket } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
 	import { navigate } from '$lib/router.js';
@@ -67,9 +68,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	});
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" onclick={() => navigate('/kilometros')} title="Volver al módulo"><ArrowLeft size={16} /></button>
+		<Button variant="secondary" size="sm" onclick={() => navigate('/kilometros')} title="Volver al módulo"><ArrowLeft size={16} /></Button>
 		<h1><CircleDot size={20} /> {d ? d.vehiculo.placas || 'SIN PLACAS' : 'Detalle del vehículo'}</h1>
 		<div style="flex:1"></div>
 		{#if d}<span class="count">{d.vehiculo.marca_modelo || '—'}</span>{/if}
@@ -131,9 +133,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 			</div>
 		{/if}
 
-		<button class="btn btn-secondary btn-back" onclick={() => navigate('/kilometros')}><ArrowLeft size={16} /> Volver al módulo de Kilómetros</button>
+		<Button variant="secondary" onclick={() => navigate('/kilometros')}><ArrowLeft size={16} /> Volver al módulo de Kilómetros</Button>
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.page { max-width: 860px; margin: 0 auto; padding: 1rem; }

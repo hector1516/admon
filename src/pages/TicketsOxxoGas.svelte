@@ -1,4 +1,6 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
+	import Button from '$lib/components/Button.svelte';
 	import { User, Building2, Car, Receipt, Ticket, Plus, ArrowLeft, Clock, Fuel, AlertTriangle, X, FileText, Wallet } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
@@ -9,6 +11,7 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import LoadingState from '$lib/components/LoadingState.svelte';
 	import ErrorState from '$lib/components/ErrorState.svelte';
+	import Input from '$lib/components/Input.svelte';
 	import { logError, ERROR_CODES } from '$lib/audit.js';
 	import { getAutoImage, autoImageExists } from '$lib/autoImage.js';
 
@@ -124,12 +127,13 @@
 	});
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /> Volver</button>
+		<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /> Volver</Button>
 		<h1><Fuel size={20} /> Tickets de OxxoGas</h1>
 		<div style="flex:1"></div>
-		<button class="btn btn-sm btn-primary" onclick={() => navigate('/tickets_oxxogas/capturar')} title="Capturar ticket manualmente"><Plus size={16} /> Capturar</button>
+		<Button variant="primary" size="sm" onclick={() => navigate('/tickets_oxxogas/capturar')} title="Capturar ticket manualmente"><Plus size={16} /> Capturar</Button>
 		<span class="count">{filtrados.length} ticket{filtrados.length === 1 ? '' : 's'}</span>
 	</div>
 
@@ -162,7 +166,7 @@
 	{/if}
 
 	<div class="field">
-		<input class="input" placeholder="Buscar por folio, cliente, estación, vehículo, factura…" bind:value={busqueda} />
+		<Input placeholder="Buscar por folio, cliente, estación, vehículo, factura…" bind:value={busqueda} />
 	</div>
 
 	<p class="hint">Tickets capturados desde Field/HUB · orden por fecha y hora de captura (más reciente arriba) · escribe <strong>pendiente</strong> para filtrar los que faltan</p>
@@ -287,6 +291,7 @@
 		</div>
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.page { max-width: 1200px; margin: 0 auto; padding: 1rem; }

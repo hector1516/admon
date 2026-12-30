@@ -1,4 +1,6 @@
 <script>
+import Button from '$lib/components/Button.svelte';
+import Card from '$lib/components/Card.svelte';
 	import { Trash2, Copy, Download, Eye, FileEdit, FileText, Mail, Plus, Save, Settings, UserPlus, X, Pencil, FilePen, Package, Receipt } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
@@ -8,7 +10,7 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import LoadingState from '$lib/components/LoadingState.svelte';
 	import ErrorState from '$lib/components/ErrorState.svelte';
-	import { logError, ERROR_CODES } from '$lib/debug.js';
+	import { logError } from '$lib/debug.js';
 	import { logClick } from '$lib/audit.js';
 import { header, partidas, borrar, clonar, remisiones, remisionCrear, remisionBorrar, remisionAsignar, remisionUsuarios, remisionPdfDownload } from '$lib/cotizacionesApi.js';
 	import { folioFmt, fmtMXN, totales, mapEstatus, COLOR_LABEL } from '$lib/cotizaciones.js';
@@ -297,9 +299,9 @@ import { header, partidas, borrar, clonar, remisiones, remisionCrear, remisionBo
 		<LoadingState message="Cargando detalle..." />
 	{:else if error && !h}
 		<ErrorState message={error} onRetry={cargar} />
-		<div class="card"><p style="color: var(--color-danger); margin: 0;">{error}</p></div>
+		<Card><p style="color: var(--color-danger); margin: 0;">{error}</p></Card>
 	{:else if h}
-		<div class="card" style="margin-bottom: 0.75rem;">
+		<Card style="margin-bottom: 0.75rem;">
 			<div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
 				<span class="badge {mapEstatus(h.estatus).includes('FACTURADA') ? 'badge-success' : mapEstatus(h.estatus).includes('LISTA') ? 'badge-warning' : 'badge-info'}">
 					{COLOR_LABEL[h.color] || mapEstatus(h.estatus)}
@@ -323,18 +325,18 @@ import { header, partidas, borrar, clonar, remisiones, remisionCrear, remisionBo
 					{/if}
 				</p>
 			{/if}
-		</div>
+		</Card>
 
-		<div class="card" style="margin-bottom: 0.75rem;">
+		<Card style="margin-bottom: 0.75rem;">
 			<div class="card-title"><FilePen size={16} /> Nota interna</div>
 			{#if (h.nota || '').trim()}
 				<p style="margin: 0; font-size: var(--font-size-sm);">{h.nota}</p>
 			{:else}
 				<p style="margin: 0; font-size: var(--font-size-sm); color: var(--color-text-muted);">Sin notas registradas.</p>
 			{/if}
-		</div>
+		</Card>
 
-		<div class="card" style="margin-bottom: 0.75rem;">
+		<Card style="margin-bottom: 0.75rem;">
 			<div class="card-title"><Package size={16} /> Partidas ({items.length})</div>
 			{#if items.length === 0}
 				<p style="margin: 0; font-size: var(--font-size-sm); color: var(--color-text-muted);">Sin partidas registradas.</p>
@@ -360,9 +362,9 @@ import { header, partidas, borrar, clonar, remisiones, remisionCrear, remisionBo
 				<div style="display: flex; justify-content: space-between;"><span style="color: var(--color-text-muted);">IVA 16%</span><strong>{fmtMXN(tots.iva)}</strong></div>
 				<div style="display: flex; justify-content: space-between; font-size: var(--font-size-base);"><span>Total</span><strong style="color: var(--color-primary-light);">{fmtMXN(tots.total)}</strong></div>
 			</div>
-		</div>
+		</Card>
 
-		<div class="card" style="margin-bottom: 0.75rem;">
+		<Card style="margin-bottom: 0.75rem;">
 			<div class="card-title"><Receipt size={16} /> Remisiones ({rems.length})</div>
 			<p class="hint">Documento sin precios para entrega; el cliente lo firma en Field.</p>
 
@@ -381,8 +383,8 @@ import { header, partidas, borrar, clonar, remisiones, remisionCrear, remisionBo
 					{/each}
 					<p class="hint" style="margin: 0.4rem 0;">Partidas incluidas: <strong>{remSelCount}</strong> de {remRows.length}</p>
 					<div class="grid-2" style="margin-bottom: 0;">
-						<button class="btn btn-secondary btn-block" on:click={cancelarCrearRemision} disabled={remBusy}><X size={16} /> Cancelar</button>
-						<button class="btn btn-primary btn-block" on:click={crearRemision} disabled={remBusy || remSelCount === 0}><Plus size={18} /> Crear remisión</button>
+						<Button variant="secondary btn-block" on:click={cancelarCrearRemision} disabled={remBusy}><X size={16} /> Cancelar</Button>
+						<Button variant="primary btn-block" on:click={crearRemision} disabled={remBusy || remSelCount === 0}><Plus size={18} /> Crear remisión</Button>
 					</div>
 				</div>
 			{:else}
@@ -391,7 +393,7 @@ import { header, partidas, borrar, clonar, remisiones, remisionCrear, remisionBo
 				{:else}
 					<div class="list">
 						{#each rems as r (r.id)}
-							<div class="card" style="cursor: default; margin-bottom: 0.5rem;">
+							<Card style="cursor: default; margin-bottom: 0.5rem;">
 								<div style="display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
 									<div style="min-width: 0;">
 										<div style="font-weight: 700; font-size: var(--font-size-sm);">{r.folio}</div>
@@ -421,18 +423,18 @@ import { header, partidas, borrar, clonar, remisiones, remisionCrear, remisionBo
 										<button class="btn btn-sm btn-primary" on:click={() => guardarAsignar(r)} disabled={remBusy}><Save size={16} /></button>
 									</div>
 								{/if}
-							</div>
+							</Card>
 						{/each}
 					</div>
 				{/if}
-				<button class="btn btn-primary btn-block" style="margin-top: 0.6rem;" on:click={abrirCrearRemision} disabled={bloqueado || pendiente || remBusy || items.length === 0}>
+				<Button variant="primary btn-block" style="margin-top: 0.6rem;" on:click={abrirCrearRemision} disabled={bloqueado || pendiente || remBusy || items.length === 0}>
 					<Plus size={16} /> Nueva remisión
-				</button>
+				</Button>
 				{#if pendiente}
 					<p class="hint" style="margin-top: 0.35rem;">⏳ Se habilita al sincronizar la cotización (necesita folio real).</p>
 				{/if}
 			{/if}
-		</div>
+		</Card>
 
 		{#if error}
 			<div class="msg err">{error}</div>
@@ -442,8 +444,8 @@ import { header, partidas, borrar, clonar, remisiones, remisionCrear, remisionBo
 		{/if}
 
 		<div class="grid-2" style="margin-bottom: 0.5rem;">
-			<button class="btn btn-primary btn-block" on:click={() => navigate(`/cotizaciones/${clave}/pdf`)} disabled={busy}><Eye size={18} /> Previsualizar PDF</button>
-			<button class="btn btn-secondary btn-block" on:click={() => navigate(`/cotizaciones/${clave}/enviar`)} disabled={busy}><Mail size={18} /> Enviar</button>
+			<Button variant="primary btn-block" on:click={() => navigate(`/cotizaciones/${clave}/pdf`)} disabled={busy}><Eye size={18} /> Previsualizar PDF</Button>
+			<Button variant="secondary btn-block" on:click={() => navigate(`/cotizaciones/${clave}/enviar`)} disabled={busy}><Mail size={18} /> Enviar</Button>
 		</div>
 		<div class="grid-2" style="margin-bottom: 0.5rem;">
 			<button class="btn btn-block" on:click={onGuardarPdfShare} disabled={guardandoPdf || busy || bloqueado}
@@ -452,15 +454,15 @@ import { header, partidas, borrar, clonar, remisiones, remisionCrear, remisionBo
 			</button>
 		</div>
 		<div class="grid-2" style="margin-bottom: 0.5rem;">
-			<button class="btn btn-primary btn-block" on:click={() => navigate(`/cotizaciones/${clave}/partidas`)} disabled={bloqueado || busy}><FileText size={18} /> Partidas</button>
-			<button class="btn btn-secondary btn-block" on:click={() => navigate(`/cotizaciones/${clave}/editar`)} disabled={bloqueado || busy}><Pencil size={16} /> Modificar</button>
+			<Button variant="primary btn-block" on:click={() => navigate(`/cotizaciones/${clave}/partidas`)} disabled={bloqueado || busy}><FileText size={18} /> Partidas</Button>
+			<Button variant="secondary btn-block" on:click={() => navigate(`/cotizaciones/${clave}/editar`)} disabled={bloqueado || busy}><Pencil size={16} /> Modificar</Button>
 		</div>
 		<div class="grid-2" style="margin-bottom: 0.5rem;">
-			<button class="btn btn-secondary btn-block" on:click={() => navigate(`/cotizaciones/${clave}/nota`)} disabled={busy}><FileEdit size={18} /> Nota</button>
-			<button class="btn btn-secondary btn-block" on:click={onClonar} disabled={busy}><Copy size={18} /> Clonar</button>
+			<Button variant="secondary btn-block" on:click={() => navigate(`/cotizaciones/${clave}/nota`)} disabled={busy}><FileEdit size={18} /> Nota</Button>
+			<Button variant="secondary btn-block" on:click={onClonar} disabled={busy}><Copy size={18} /> Clonar</Button>
 		</div>
-		<button class="btn btn-secondary btn-block" style="margin-bottom: 0.5rem;" on:click={() => navigate(`/cotizaciones/${clave}/estatus`)} disabled={busy}><Settings size={18} /> Cambiar estatus</button>
-		<button class="btn btn-secondary btn-block" style="margin-bottom: 0.5rem;" on:click={abrirHistorial} disabled={busy}>Historial de cambios</button>
+		<Button variant="secondary btn-block" style="margin-bottom: 0.5rem;" on:click={() => navigate(`/cotizaciones/${clave}/estatus`)} disabled={busy}><Settings size={18} /> Cambiar estatus</Button>
+		<Button variant="secondary btn-block" style="margin-bottom: 0.5rem;" on:click={abrirHistorial} disabled={busy}>Historial de cambios</Button>
 		<HoldButton label="Eliminar cotización" onConfirm={onBorrar} disabled={bloqueado} size="md" block={true} />
 		{#if bloqueado}
 			<p class="hint" style="margin-top: 0.5rem;"> Bloqueada (lista para facturar / facturada).</p>

@@ -1,6 +1,9 @@
-<!-- Asistencias por usuario y reportes semanales en PDF.
+<!-- Asistencias calculadas por red (MAC) y reportes en PDF.
      Vive dentro del módulo de Asistencia de Admon. -->
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
+	import Button from '$lib/components/Button.svelte';
+	import Card from '$lib/components/Card.svelte';
 	import { onMount } from 'svelte';
 	import { Loader2, FileText, Download, CalendarDays } from 'lucide-svelte';
 	import { api } from '$lib/api';
@@ -27,10 +30,13 @@
 		error = '';
 		try {
 			const r = await api.get(
-				`/mi-asistencia/admin/asistencias?desde=${desde}&hasta=${hasta}`
+				`/asistencia/calculada?desde=${desde}&hasta=${hasta}`
 			);
 			usuarios = r.usuarios || [];
-			if (!elegido && usuarios.length) elegido = usuarios[0].usuario;
+			if (usuarios.length && !usuarios.some((u) => u.id_usuario === elegido)) {
+				elegido = usuarios[0].id_usuario;
+			}
+			if (!usuarios.length) elegido = '';
 		} catch (e) {
 			error = e?.message || 'No se pudieron cargar las asistencias';
 		} finally {
@@ -46,7 +52,7 @@
 		try {
 			const q = new URLSearchParams({ desde, hasta });
 			if (idUsuario) q.set('id_usuario', idUsuario);
-			const res = await fetch(`/api/mi-asistencia/admin/asistencia/reporte?${q}`, {
+			const res = await fetch(`/api/asistencia/calculada/reporte?${q}`, {
 				headers: auth.authHeader()
 			});
 			if (!res.ok) {
@@ -68,24 +74,19 @@
 			bajando = '';
 		}
 	}
-
-	function idDe(nombre) {
-		// el endpoint espera el Id; la lista solo trae el nombre, así que se
-		// resuelve por nombre contra los usuarios asignados del horario
-		return usuarios.find((u) => u.usuario === nombre)?.id_usuario || null;
-	}
 </script>
 
-<div class="card">
+<BlurFade>
+<Card>
 	<div class="fila-titulo">
 		<h2><CalendarDays size={20} /> Asistencias y reportes</h2>
 		<div class="rango">
 			<input type="date" bind:value={desde} onchange={cargar} aria-label="Desde" />
 			<span>→</span>
 			<input type="date" bind:value={hasta} onchange={cargar} aria-label="Hasta" />
-			<button class="btn btn-sm btn-secondary" onclick={cargar} disabled={cargando}>
+			<Button variant="secondary" size="sm" onclick={cargar} disabled={cargando}>
 				{cargando ? 'Buscando…' : 'Ver'}
-			</button>
+			</Button>
 		</div>
 	</div>
 
@@ -94,14 +95,15 @@
 	{#if cargando}
 		<p class="dim"><Loader2 size={16} /> Cargando asistencias…</p>
 	{:else if usuarios.length === 0}
-		<p class="dim">Sin asistencias en ese periodo.</p>
+		<p class="dim">Sin asistencias calculadas en ese periodo.</p>
 	{:else}
 		<div class="usuarios">
-			{#each usuarios as u, i (u.usuario)}
+			{#each usuarios as u, i (u.id_usuario)}
 				<div class="usuario">
 					<button class="cabecera" onclick={() => (abierto = abierto === i ? -1 : i)}>
 						<span class="nombre">{u.usuario}</span>
-						<span class="total">{u.total} h</span>
+						<span class="mac">{u.macs?.length ? u.macs.join(' · ') : 'Sin MAC registrada'}</span>
+						<span class="total">{u.dias.length} registro(s)</span>
 					</button>
 					{#if abierto === i}
 						<div class="dias">
@@ -110,7 +112,7 @@
 									<span>{d.fecha}</span>
 									<span>{d.entrada || '—'}</span>
 									<span>{d.salida || '—'}</span>
-									<span class="h">{d.horas != null ? `${d.horas} h` : '—'}</span>
+									<span class="estado">{d.estado || '—'}</span>
 								</div>
 							{/each}
 						</div>
@@ -121,21 +123,22 @@
 
 		<div class="acciones">
 			<select bind:value={elegido} aria-label="Usuario para el reporte">
-				{#each usuarios as u (u.usuario)}
-					<option value={u.usuario}>{u.usuario}</option>
+				{#each usuarios as u (u.id_usuario)}
+					<option value={u.id_usuario}>{u.usuario}</option>
 				{/each}
 			</select>
-			<button class="btn btn-sm btn-primary" onclick={() => descargar(idDe(elegido))} disabled={bajando !== ''}>
-				{#if bajando === `u${idDe(elegido)}`}<Loader2 size={14} />{:else}<Download size={14} />{/if}
+			<Button variant="primary" size="sm" onclick={() => descargar(elegido || null)} disabled={bajando !== ''}>
+				{#if bajando === `u${elegido}`}<Loader2 size={14} />{:else}<Download size={14} />{/if}
 				PDF del usuario
-			</button>
-			<button class="btn btn-sm btn-secondary" onclick={() => descargar(null)} disabled={bajando !== ''}>
+			</Button>
+			<Button variant="secondary" size="sm" onclick={() => descargar(null)} disabled={bajando !== ''}>
 				{#if bajando === 'general'}<Loader2 size={14} />{:else}<FileText size={14} />{/if}
 				PDF general
-			</button>
+			</Button>
 		</div>
 	{/if}
-</div>
+</Card>
+</BlurFade>
 
 <style>
 	.fila-titulo {
@@ -192,19 +195,28 @@
 	.cabecera {
 		width: 100%;
 		display: flex;
-		justify-content: space-between;
+		align-items: center;
 		gap: 0.5rem;
+		flex-wrap: wrap;
 		padding: 0.45rem 0.6rem;
 		background: var(--color-surface-2);
 		border: 0;
 		color: var(--color-text-strong);
 		cursor: pointer;
 		font-size: var(--font-size-sm);
+		text-align: left;
 	}
 	.nombre {
 		font-weight: 600;
 	}
+	.mac {
+		color: var(--color-text-dim);
+		font-size: var(--font-size-xs);
+		font-variant-numeric: tabular-nums;
+		overflow-wrap: anywhere;
+	}
 	.total {
+		margin-left: auto;
 		color: var(--color-text-dim);
 		font-variant-numeric: tabular-nums;
 	}
@@ -213,14 +225,14 @@
 	}
 	.dia {
 		display: grid;
-		grid-template-columns: 6.5rem 1fr 1fr 3.5rem;
+		grid-template-columns: 6.5rem 1fr 1fr 6rem;
 		gap: 0.4rem;
 		font-size: var(--font-size-xs);
 		color: var(--color-text-dim);
 		padding: 0.12rem 0;
 		font-variant-numeric: tabular-nums;
 	}
-	.dia .h {
+	.dia .estado {
 		text-align: right;
 		color: var(--color-text-strong);
 	}

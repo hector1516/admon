@@ -1,5 +1,8 @@
 <script>
-	import { BarChart3, Save, User, Wrench, ArrowUp, Fuel, Ticket, ArrowDown, ArrowRight, ArrowLeft, Minus, Pencil, Play, ArrowLeftRight, Route, AlertTriangle, Clock } from 'lucide-svelte';
+	import BlurFade from '$lib/components/BlurFade.svelte';
+import Button from '$lib/components/Button.svelte';
+import Input from '$lib/components/Input.svelte';
+import Card from '$lib/components/Card.svelte';	import { BarChart3, Save, User, Wrench, ArrowUp, Fuel, Ticket, ArrowDown, ArrowRight, ArrowLeft, Minus, Pencil, Play, ArrowLeftRight, Route, AlertTriangle, Clock } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
 	import { navigate } from '$lib/router.js';
@@ -191,9 +194,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	});
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></button>
+		<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
 		<h1><Route size={20} />Kilómetros</h1>
 		<div style="flex:1"></div>
 		<span class="count">{consumo ? consumo.vehiculos.length : 0} vehículos</span>
@@ -220,13 +224,13 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		{:else}
 			{@const r = consumo.resumen}
 			<div class="semana-bar">
-				<button class="btn btn-sm btn-secondary" onclick={() => moverSemana(-1)} disabled={busy} title="Semana anterior"><ArrowLeft size={16} /></button>
+				<Button variant="secondary" size="sm" onclick={() => moverSemana(-1)} disabled={busy} title="Semana anterior"><ArrowLeft size={16} /></Button>
 				<div class="semana-txt">
 					<div class="semana-lbl">Semana {consumo.semana.num} del {consumo.semana.anio}</div>
 					<div class="semana-rango">{consumo.semana.etiqueta}</div>
 				</div>
-				<button class="btn btn-sm btn-secondary" onclick={() => moverSemana(1)} disabled={busy} title="Semana siguiente"><Play size={16} /></button>
-				<button class="btn btn-sm btn-ghost" onclick={volverACurrent} disabled={busy}>Esta semana</button>
+				<Button variant="secondary" size="sm" onclick={() => moverSemana(1)} disabled={busy} title="Semana siguiente"><Play size={16} /></Button>
+				<Button variant="ghost" size="sm" onclick={volverACurrent} disabled={busy}>Esta semana</Button>
 			</div>
 
 			<div class="kpis">
@@ -333,7 +337,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		{/if}
 	{:else}
 		<!-- ═══ CAPTURA ═══ -->
-		<div class="card">
+		<Card>
 			<div class="card-title">✍️ Registrar odómetro</div>
 			<div class="field">
 				<label for="km-veh">Automóvil:</label>
@@ -355,23 +359,24 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 			<div class="grid-2">
 				<div class="field">
 					<label for="km-valor">Kilómetros del odómetro:</label>
-					<input id="km-valor" class="input" type="number" min={vehiculoSel ? vehiculoSel.km_actuales : 0} step="1"
+					<Input id="km-valor" type="number" min={vehiculoSel ? vehiculoSel.km_actuales : 0} step="1"
 						bind:value={km} placeholder="Odómetro actual" />
 				</div>
 				<div class="field">
 					<label for="km-fecha">Fecha y hora:</label>
-					<input id="km-fecha" class="input" type="datetime-local" bind:value={fechaHora} />
+					<Input id="km-fecha" type="datetime-local" bind:value={fechaHora} />
 				</div>
 			</div>
-			<button class="btn btn-primary btn-block" onclick={registrar} disabled={busy || !selVehiculo}>
+			<Button variant="primary" fullWidth onclick={registrar} disabled={busy || !selVehiculo}>
 				{busy ? 'Guardando…' : '<Save size={16} /> Registrar kilómetros'}
-			</button>
+			</Button>
 			<p class="hint" style="margin: 0.6rem 0 0;">
 				Un registro por automóvil por día. Lo capturado aquí o en el HUB aparece en la pestaña de consumo.
 			</p>
-		</div>
+		</Card>
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.page { max-width: 1200px; margin: 0 auto; padding: 1rem; }

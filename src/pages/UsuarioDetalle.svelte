@@ -1,4 +1,8 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
+	import Input from '$lib/components/Input.svelte';
+	import Card from '$lib/components/Card.svelte';
+	import Button from '$lib/components/Button.svelte';
 	import { Check, ClipboardList, Save, Siren, Trash2, ArrowLeft, Pencil, FilePen, Key, Smartphone, User, Wifi } from 'lucide-svelte';
 
 	import { onMount, onDestroy } from 'svelte';
@@ -411,9 +415,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	}
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" on:click={() => navigate('/usuarios')} title="Volver"><ArrowLeft size={16} /></button>
+		<Button variant="secondary" size="sm" on:click={() => navigate('/usuarios')} title="Volver"><ArrowLeft size={16} /></Button>
 		<h1><Pencil size={20} />{nombre || 'Usuario'}</h1>
 	</div>
 
@@ -422,9 +427,9 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	{:else if error}
 		<ErrorState message={error} onRetry={cargar} />
 	{:else if error && !nombre}
-		<div class="card"><p style="color: var(--color-danger); margin: 0;">{error}</p></div>
+		<Card ><p style="color: var(--color-danger); margin: 0;">{error}</p></Card>
 	{:else}
-		<div class="card" style="margin-bottom: 0.75rem;">
+		<Card style="margin-bottom: 0.75rem;">
 			<div class="card-title"><User size={16} /> Foto</div>
 			<div class="foto-row">
 				<div class="avatar">
@@ -449,23 +454,22 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 					{#if errFoto}<div class="msg err" style="margin-top: 0.5rem;">{errFoto}</div>{/if}
 					{#if msgFoto}<div class="msg ok" style="margin-top: 0.5rem;">{msgFoto}</div>{/if}
 					{#if tieneFoto}
-					<button
-						class="btn btn-secondary btn-block"
+					<Button variant="secondary" fullWidth
 						on:click={onQuitarFoto}
 						disabled={busyFoto}
 						style="margin-top: 0.5rem;"
 					>
 							{busyFoto ? 'Quitando…' : '<Trash2 size={16} /> Quitar foto'}
-						</button>
+						</Button>
 					{/if}
 				</div>
 			</div>
-		</div>
+		</Card>
 
 		<!-- 🎴 Tarjeta NFC. El enlace es FIJO y no cambia nunca: sale del Id del
 		     usuario, así que la tarjeta puede grabarse una vez y seguir valiendo
 		     aunque la persona cambie de nombre, de foto o de puesto. -->
-		<div class="card" style="margin-bottom: 0.75rem;">
+		<Card style="margin-bottom: 0.75rem;">
 			<div class="card-title">🎴 Tarjeta NFC</div>
 			{#if fichaUrl}
 				<p class="hint" style="margin: 0 0 0.6rem;">
@@ -497,26 +501,26 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 					<code>HUB_Config</code> (lo define la migración <code>0060</code>).
 				</p>
 			{/if}
-		</div>
+		</Card>
 
-		<div class="card" style="margin-bottom: 0.75rem;">
+		<Card style="margin-bottom: 0.75rem;">
 			<div class="card-title"><FilePen size={16} /> Datos</div>
 			<div class="grid2">
 				<div class="field">
 					<label for="ud-nombre">Nombre completo:</label>
-					<input id="ud-nombre" class="input" bind:value={nombre} />
+					<Input id="ud-nombre" class="input" bind:value={nombre} />
 				</div>
 				<div class="field">
 					<label for="ud-email">Correo electrónico:</label>
-					<input id="ud-email" type="email" class="input" bind:value={email} />
+					<Input id="ud-email" type="email" class="input" bind:value={email} />
 				</div>
 				<div class="field">
 					<label for="ud-curp">CURP / RFC:</label>
-					<input id="ud-curp" class="input" placeholder="Ej: PEGC850101ABC" bind:value={curpRfc} />
+					<Input id="ud-curp" class="input" placeholder="Ej: PEGC850101ABC" bind:value={curpRfc} />
 				</div>
 				<div class="field">
 					<label for="ud-nss">NSS (número de seguro social):</label>
-					<input
+					<Input
 						id="ud-nss"
 						class="input"
 						inputmode="numeric"
@@ -527,7 +531,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 				</div>
 				<div class="field">
 					<label for="ud-puesto">Puesto:</label>
-					<input
+					<Input
 						id="ud-puesto"
 						class="input"
 						placeholder="Ej: Supervisor de mantenimiento, Analista, Chofer…"
@@ -537,7 +541,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 				</div>
 				<div class="field">
 					<label for="ud-whatsapp">WhatsApp:</label>
-					<input
+					<Input
 						id="ud-whatsapp"
 						class="input"
 						type="text"
@@ -557,7 +561,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 				</div>
 				<div class="field">
 					<label for="ud-fecha">Fecha de ingreso:</label>
-					<input id="ud-fecha" type="date" class="input" bind:value={fechaIngreso} />
+					<Input id="ud-fecha" type="date" class="input" bind:value={fechaIngreso} />
 				</div>
 			</div>
 			<div class="field">
@@ -565,9 +569,9 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 				<PasswordInput id="ud-pw" autocomplete="new-password" bind:value={password} />
 			</div>
 			<label class="check"><input type="checkbox" bind:checked={activo} /> Usuario activo</label>
-		</div>
+		</Card>
 
-		<div class="card" style="margin-bottom: 0.75rem;">
+		<Card style="margin-bottom: 0.75rem;">
 			<div class="card-title"><Smartphone size={16} /> MAC del teléfono</div>
 			<p class="hint" style="margin: 0 0 0.6rem;">
 				 Detección de Red: con esta MAC el escáner mide las <b>entradas y salidas</b> de la
@@ -576,7 +580,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 			</p>
 			<div class="field">
 				<label for="ud-mac">MAC del celular:</label>
-				<input
+				<Input
 					id="ud-mac"
 					class="input"
 					placeholder="EE:E2:FD:A3:43:EC"
@@ -586,7 +590,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 			</div>
 			<div class="field">
 				<label for="ud-mac-nombre">Nombre del dispositivo (opcional):</label>
-				<input id="ud-mac-nombre" class="input" placeholder="Ej: iPhone Héctor" bind:value={macNombre} />
+				<Input id="ud-mac-nombre" class="input" placeholder="Ej: iPhone Héctor" bind:value={macNombre} />
 			</div>
 
 			{#if tel && tel.id_dispositivo}
@@ -613,12 +617,12 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 			{#if errMac}<div class="msg err">{errMac}</div>{/if}
 			{#if msgMac}<div class="msg ok">{msgMac}</div>{/if}
 
-			<button class="btn btn-secondary btn-block" on:click={guardarMac} disabled={busyMac}>
+			<Button variant="secondary" fullWidth on:click={guardarMac} disabled={busyMac}>
 				{busyMac ? 'Guardando…' : macTel.trim() ? '<Save size={16} /> Guardar MAC' : '<Save size={16} /> Desvincular teléfono'}
-			</button>
-		</div>
+			</Button>
+		</Card>
 
-		<div class="card" style="margin-bottom: 0.75rem;">
+		<Card style="margin-bottom: 0.75rem;">
 			<div class="card-title"><Key size={16} /> Permisos</div>
 			<div class="perm-grid">
 				{#each Object.entries(PERM_GROUPS) as [grupo, perms]}
@@ -630,7 +634,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 					</div>
 				{/each}
 			</div>
-		</div>
+		</Card>
 
 		{#if error}
 			<div class="msg err">{error}</div>
@@ -639,18 +643,19 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 			<div class="msg ok">{msg}</div>
 		{/if}
 
-		<button class="btn btn-primary btn-block" on:click={guardar} disabled={busy}>
+		<Button variant="primary" fullWidth on:click={guardar} disabled={busy}>
 			{busy ? 'Guardando…' : '<Save size={16} /> Guardar cambios'}
-		</button>
+		</Button>
 		{#if isSelf}
 			<p class="hint" style="margin-top: 0.75rem;">ℹ️ No puedes eliminar tu propia cuenta desde aquí.</p>
 		{:else}
-			<button class="btn btn-danger btn-block" style="margin-top: 0.5rem;" on:click={eliminar} disabled={busy}>
+			<Button variant="danger" fullWidth style="margin-top: 0.5rem;" on:click={eliminar} disabled={busy}>
 				<Siren size={16} /> Eliminar usuario
-			</button>
+			</Button>
 		{/if}
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.card-title { font-weight: 700; font-size: var(--font-size-base); margin-bottom: 0.75rem; }

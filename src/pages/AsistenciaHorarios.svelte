@@ -1,6 +1,9 @@
 <!-- Horarios de asistencia: catálogo con nombre + asignación por usuario.
      Se muestra dentro del módulo de Asistencia de Admon. -->
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
+	import Button from '$lib/components/Button.svelte';
+	import Card from '$lib/components/Card.svelte';
 	import { onMount } from 'svelte';
 	import { Loader2, Plus, Save, Trash2, Clock } from 'lucide-svelte';
 	import { api } from '$lib/api';
@@ -114,7 +117,8 @@
 	}
 </script>
 
-<div class="card">
+<BlurFade>
+<Card>
 	<div class="fila-titulo">
 		<h2><Clock size={20} /> Horarios</h2>
 		{#if lft}
@@ -139,14 +143,14 @@
 					<span class="total" class:excede={(h.horas_semana || 0) > lft.tope_semana}>
 						{horas(h.horas_semana || 0)} / semana
 					</span>
-					<button class="btn btn-sm btn-primary" onclick={() => guardar(h)} disabled={guardando === h.id}>
+					<Button variant="primary" size="sm" onclick={() => guardar(h)} disabled={guardando === h.id}>
 						{#if guardando === h.id}<Loader2 size={14} class="spin" />{:else}<Save size={14} />{/if}
 						Guardar
-					</button>
+					</Button>
 					{#if h.id}
-						<button class="btn btn-sm btn-secondary" onclick={() => borrar(h)} aria-label="Eliminar">
+						<Button variant="secondary" size="sm" onclick={() => borrar(h)} aria-label="Eliminar">
 							<Trash2 size={14} />
-						</button>
+						</Button>
 					{/if}
 				</div>
 
@@ -181,9 +185,9 @@
 
 		<div class="nuevo">
 			<input placeholder="Nombre del horario nuevo (ej. Operativo)" bind:value={nuevoNombre} />
-			<button class="btn btn-sm btn-secondary" onclick={agregar} disabled={!nuevoNombre.trim()}>
+			<Button variant="secondary" size="sm" onclick={agregar} disabled={!nuevoNombre.trim()}>
 				<Plus size={14} /> Agregar horario
-			</button>
+			</Button>
 		</div>
 
 		<h3>Asignación por usuario</h3>
@@ -209,7 +213,8 @@
 			</div>
 		{/if}
 	{/if}
-</div>
+</Card>
+</BlurFade>
 
 <style>
 	.fila-titulo {

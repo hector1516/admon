@@ -1,4 +1,6 @@
 <script>
+import Button from '$lib/components/Button.svelte';
+import Card from '$lib/components/Card.svelte';
 	import { Save, ArrowLeft, Pencil, CheckCircle, XCircle } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
@@ -130,7 +132,7 @@ import { logClick } from '$lib/audit.js';
 	{:else if error}
 		<ErrorState message={error} onRetry={cargar} />
 	{:else}
-		<div class="card">
+		<Card>
 			<div class="field">
 				<label for="ed-id">ID de cliente (máximo 4 letras):</label>
 				<input id="ed-id" class="input" maxlength="4" bind:value={idCliente} on:input={onIdInput} />
@@ -191,10 +193,10 @@ import { logClick } from '$lib/audit.js';
 				<div class="msg ok">{msg}</div>
 			{/if}
 
-			<button class="btn btn-primary btn-block" on:click={onGuardar} disabled={!listo}>
+			<Button variant="primary btn-block" on:click={onGuardar} disabled={!listo}>
 				{busy ? 'Guardando…' : '<Save size={16} /> Guardar cambios'}
-			</button>
-		</div>
+			</Button>
+		</Card>
 	{/if}
 </div>
 

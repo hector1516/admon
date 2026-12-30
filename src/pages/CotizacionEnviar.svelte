@@ -1,4 +1,6 @@
 <script>
+import Button from '$lib/components/Button.svelte';
+import Card from '$lib/components/Card.svelte';
 	import { onMount } from 'svelte';
 	import { navigate } from '$lib/router.js';
 import { Send, ArrowLeft, Mail } from 'lucide-svelte';
@@ -110,9 +112,9 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	{:else if error}
 		<ErrorState message={error} onRetry={cargar} />
 	{:else if error && !subject}
-		<div class="card"><p style="color: var(--color-danger); margin: 0;">{error}</p></div>
+		<Card><p style="color: var(--color-danger); margin: 0;">{error}</p></Card>
 	{:else}
-		<div class="card">
+		<Card>
 			<div class="field">
 				<label for="ev-to">Enviar a (correo del destinatario):</label>
 				<input id="ev-to" type="email" class="input" placeholder="ejemplo@cliente.com" bind:value={toEmail} />
@@ -134,10 +136,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 				<div class="msg ok">{msg}</div>
 			{/if}
 
-			<button class="btn btn-primary btn-block" on:click={onEnviar} disabled={busy || !toEmail.trim()}>
+			<Button variant="primary btn-block" on:click={onEnviar} disabled={busy || !toEmail.trim()}>
 				{busy ? 'Enviando…' : '<Send size={16} /> Enviar correo'}
-			</button>
-		</div>
+			</Button>
+		</Card>
 	{/if}
 </div>
 

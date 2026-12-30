@@ -17,6 +17,8 @@
 	apuntan ahí.
 -->
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
+	import Button from '$lib/components/Button.svelte';
 	import { ArrowLeft, Settings } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
@@ -30,7 +32,8 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 
 	const TABS = [
 		{ id: 'asistencia', icon: '🕘', label: 'Asistencia', path: '/admin' },
-		{ id: 'usuarios', icon: '👥', label: 'Administración', path: '/admin/usuarios' }
+		{ id: 'usuarios', icon: '👥', label: 'Administración', path: '/admin/usuarios' },
+		{ id: 'guardias', icon: 'Guardias', label: 'Guardias', path: '/guardias' },
 	];
 
 	// initialTab lo pasa App.svelte según la ruta (/admin → asistencia,
@@ -61,9 +64,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	});
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></button>
+		<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
 		<h1><Settings size={20} />Administración</h1>
 	</div>
 
@@ -83,6 +87,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		<Usuarios embebido />
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	/* Barra de pestañas (misma pinta que la del Dashboard, en Panel.svelte). Va

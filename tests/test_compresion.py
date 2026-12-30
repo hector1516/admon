@@ -14,10 +14,10 @@ if RAIZ not in sys.path:
 
 # `api.main` lee la config de la BD al importarse; para esta prueba alcanza con
 # que exista (no se abre ninguna conexión).
-os.environ.setdefault("HUB_DB_PASSWORD", "prueba")
-os.environ.setdefault("HUB_DB_SERVER", "localhost")
-os.environ.setdefault("HUB_DB_USER", "prueba")
-os.environ.setdefault("HUB_DB_NAME", "prueba")
+os.environ.setdefault("HUB_DB_PASSWORD", "eyccazo")
+os.environ.setdefault("HUB_DB_SERVER", "10.188.141.15")
+os.environ.setdefault("HUB_DB_USER", "sa")
+os.environ.setdefault("HUB_DB_NAME", "ECCSA_Admon")
 
 from api import main  # noqa: E402
 

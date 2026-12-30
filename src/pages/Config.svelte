@@ -1,4 +1,6 @@
 <script>
+import Button from '$lib/components/Button.svelte';
+import Card from '$lib/components/Card.svelte';
 	import { Bell, BellOff, FlaskConical, Megaphone, Save, Smartphone, ArrowLeft, Plus, Settings, Key, KeyRound } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
@@ -311,21 +313,21 @@ avUsers = Array.isArray(res) ? res : (res.items || []);
 		<h1><Settings size={20} />Configuración</h1>
 	</div>
 
-	<div class="card">
+	<Card>
 		<div class="card-title">📲 Instalar app</div>
 		{#if isStandalone}
 			<p class="hint"> App instalada. Las notificaciones push funcionan en este equipo.</p>
 		{:else if canInstall}
 			<p class="hint">Instala Admon para notificaciones push y acceso directo.</p>
-			<button class="btn btn-primary btn-block" on:click={installApp}><Smartphone size={16} /> Instalar Admon</button>
+			<Button variant="primary btn-block" on:click={installApp}><Smartphone size={16} /> Instalar Admon</Button>
 		{:else if isIos}
 			<p class="hint">En iPhone: toca <strong>Compartir</strong> (cuadro con ↑) → <strong>Añadir a pantalla de inicio</strong>. Solo instalada llegan las notificaciones.</p>
 		{:else}
 			<p class="hint">Desde el menú del navegador usa <strong>Instalar app / Añadir a pantalla de inicio</strong> para notificaciones push.</p>
 		{/if}
-	</div>
+	</Card>
 
-	<div class="card">
+	<Card>
 		<div class="card-title"><Bell size={16} /> Avisos en este equipo</div>
 
 		{#if !pushEstado}
@@ -356,9 +358,9 @@ avUsers = Array.isArray(res) ? res : (res.items || []);
 				<div class="msg ok">{pushMsg}</div>
 			{/if}
 
-			<button class="btn btn-secondary btn-block" on:click={desactivarPush} disabled={pushBusy}>
+			<Button variant="secondary btn-block" on:click={desactivarPush} disabled={pushBusy}>
 				{pushBusy ? 'Un momento...' : '<BellOff size={16} /> Apagar en este equipo'}
-			</button>
+			</Button>
 			<button class="btn btn-block" on:click={probarPush} disabled={pushBusy}>
 				{pushBusy ? 'Un momento...' : '<FlaskConical size={16} /> Enviar prueba'}
 			</button>
@@ -389,14 +391,14 @@ avUsers = Array.isArray(res) ? res : (res.items || []);
 				<div class="msg ok">{pushMsg}</div>
 			{/if}
 
-			<button class="btn btn-primary btn-block" on:click={activarPush} disabled={pushBusy}>
+			<Button variant="primary btn-block" on:click={activarPush} disabled={pushBusy}>
 				{pushBusy ? 'Un momento...' : '<Bell size={16} /> Activar notificaciones'}
-			</button>
+			</Button>
 		{/if}
-	</div>
+	</Card>
 
 	{#if isAdmin}
-		<div class="card">
+		<Card>
 			<div class="card-title"><Megaphone size={16} /> Enviar aviso push</div>
 			<p class="hint">Llega a los equipos con la app instalada y notificaciones aceptadas.</p>
 			<div class="field">
@@ -421,14 +423,14 @@ avUsers = Array.isArray(res) ? res : (res.items || []);
 			{#if avMsg}
 				<div class="msg ok">{avMsg}</div>
 			{/if}
-			<button class="btn btn-primary btn-block" on:click={sendAviso} disabled={avBusy}>
+			<Button variant="primary btn-block" on:click={sendAviso} disabled={avBusy}>
 				{avBusy ? 'Enviando...' : '<Megaphone size={16} /> Enviar aviso'}
-			</button>
-		</div>
+			</Button>
+		</Card>
 	{/if}
 
 	{#if pkSupported}
-		<div class="card">
+		<Card>
 			<div class="card-title"><KeyRound size={16} /> Mis passkeys</div>
 			<p class="hint">Entra con huella o Face ID. Las nuevas funcionan en cualquier subdominio de ecc-sa.com.mx; las legacy solo en Field/HUB.</p>
 			{#if myKeys.length === 0}
@@ -447,13 +449,13 @@ avUsers = Array.isArray(res) ? res : (res.items || []);
 					</div>
 				{/each}
 			{/if}
-			<button class="btn btn-primary btn-block" style="margin-top:0.75rem" on:click={addKey} disabled={pkBusy}>
+			<Button variant="primary btn-block" style="margin-top:0.75rem" on:click={addKey} disabled={pkBusy}>
 				{pkBusy ? '...' : '<Plus size={16} /> Agregar este equipo'}
-			</button>
-		</div>
+			</Button>
+		</Card>
 	{/if}
 
-	<div class="card">
+	<Card>
 		<div class="card-title"><Key size={16} /> Cambiar contraseña</div>
 		<div class="field">
 			<label for="pwActual">Contraseña actual:</label>
@@ -473,12 +475,12 @@ avUsers = Array.isArray(res) ? res : (res.items || []);
 		{#if pwMsg}
 			<div class="msg ok">{pwMsg}</div>
 		{/if}
-		<button class="btn btn-primary btn-block" on:click={changePassword} disabled={pwBusy}>
+		<Button variant="primary btn-block" on:click={changePassword} disabled={pwBusy}>
 			{pwBusy ? 'Guardando...' : '<Save size={16} /> Guardar nueva contraseña'}
-		</button>
-	</div>
+		</Button>
+	</Card>
 
-	<div class="card">
+	<Card>
 		<div class="card-title"><Smartphone size={16} /> Este dispositivo</div>
 		<div class="dev-row"><span>Navegador</span><strong>{getBrowser()}</strong></div>
 		<div class="dev-row"><span>Sistema operativo</span><strong>{getOS()}</strong></div>
@@ -488,7 +490,7 @@ avUsers = Array.isArray(res) ? res : (res.items || []);
 		<div class="dev-row"><span>Zona horaria</span><strong>{Intl.DateTimeFormat().resolvedOptions().timeZone}</strong></div>
 		<div class="dev-row"><span>IP</span><strong>{devIp}</strong></div>
 		<div class="dev-row col"><span>User Agent</span><code>{navigator.userAgent}</code></div>
-	</div>
+	</Card>
 </div>
 
 <style>

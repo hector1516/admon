@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BlurFade from '$lib/components/BlurFade.svelte';
 	import { BarChart3, ClipboardList, Flag, Smartphone , Trophy , ArrowLeft } from 'lucide-svelte';
 
 	import { onMount, onDestroy } from 'svelte';
@@ -378,6 +379,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 </style>
 </svelte:head>
 
+<BlurFade>
 <div class="legends-page">
 	<!-- PARTICLES CANVAS -->
 	<canvas bind:this={canvas} class="particles-canvas"></canvas>
@@ -640,6 +642,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		{/if}
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.legends-page {

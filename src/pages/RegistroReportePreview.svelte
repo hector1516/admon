@@ -1,4 +1,6 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
+	import Button from '$lib/components/Button.svelte';
 	import { Download, RefreshCw, Upload, ArrowLeft, Eye } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
@@ -98,25 +100,24 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	}
 </script>
 
+<BlurFade>
 <div class="preview-page">
 	<header class="preview-header">
-		<button class="btn btn-ghost" on:click={volver} title="Volver"><ArrowLeft size={16} /></button>
+		<Button variant="ghost" onclick={volver} title="Volver"><ArrowLeft size={16} /></Button>
 		<h1><Eye size={20} />Previsualizar: {reporte.Folio}</h1>
 		<div style="display: flex; gap: 0.5rem;">
-			<button class="btn btn-secondary" on:click={descargar} disabled={!pdfBlob}><Download size={16} /> Descargar</button>
-			<button class="btn btn-primary" on:click={compartir} disabled={!pdfBlob}><Upload size={16} /> Compartir</button>
+			<Button variant="secondary" onclick={descargar} disabled={!pdfBlob}><Download size={16} /> Descargar</Button>
+			<Button variant="primary" onclick={compartir} disabled={!pdfBlob}><Upload size={16} /> Compartir</Button>
 		</div>
 	</header>
 
 	{#if loading}
 		<LoadingState message="Cargando..." />
 	{:else if error}
-		<ErrorState message={error} onRetry={cargar} />
-	{:else if error}
 		<div class="preview-error">
 			<p>{error}</p>
-			<button class="btn btn-primary" on:click={cargar}><RefreshCw size={16} /> Reintentar</button>
-			<button class="btn btn-secondary" on:click={volver}><ArrowLeft size={16} /> Volver</button>
+			<Button variant="primary" onclick={cargar}><RefreshCw size={16} /> Reintentar</Button>
+			<Button variant="secondary" onclick={volver}><ArrowLeft size={16} /> Volver</Button>
 		</div>
 	{:else if pdfBlob}
 		<iframe 
@@ -126,6 +127,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		></iframe>
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.preview-page {

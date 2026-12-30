@@ -1,4 +1,7 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
+	import SpotlightInput from '$lib/components/SpotlightInput.svelte';
+	import CoolButton from '$lib/components/CoolButton.svelte';
 	import { Calendar, Save, ArrowLeft, ArrowRight, Plus, X, Building2 } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
@@ -10,6 +13,9 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import LoadingState from '$lib/components/LoadingState.svelte';
 	import ErrorState from '$lib/components/ErrorState.svelte';
+import Button from '$lib/components/Button.svelte';
+import Card from '$lib/components/Card.svelte';
+import Input from '$lib/components/Input.svelte';
 	import { logError, ERROR_CODES } from '$lib/audit.js';
 	import { logClick } from '$lib/audit.js';
 
@@ -174,14 +180,16 @@
 	}
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" on:click={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></button>
+		<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
 		<h1><Building2 size={20} /> Clientes</h1>
 		<div style="flex:1"></div>
-		<button
-			class="btn btn-sm btn-primary"
-			on:click={() => {
+		<Button
+			variant="primary"
+			size="sm"
+			onclick={() => {
 				mostrandoNuevo = !mostrandoNuevo;
 				selId = null;
 				error = '';
@@ -190,51 +198,51 @@
 			title="Nuevo cliente"
 		>
 			<Plus size={16} />
-		</button>
+		</Button>
 	</div>
 
 	<div class="field">
-		<input class="input" placeholder="Buscar por ID o razón social…" bind:value={busqueda} on:input={() => { paginaActual = 1; cargar(); }} />
+		<SpotlightInput placeholder="Buscar por ID o razón social…" bind:value={busqueda} on:input={() => { paginaActual = 1; cargar(); }} />
 	</div>
 
 	<OfflineNotice />
 
 	{#if mostrandoNuevo}
-		<div class="card" style="margin-bottom: 0.75rem; border-color: rgba(255,107,0,0.35);">
+		<Card style="margin-bottom: 0.75rem; border-color: rgba(255,107,0,0.35);">
 			<div class="card-title"><Plus size={16} /> Registrar nuevo cliente</div>
 			<div class="field">
 				<label for="nc-id">ID (máximo 4 letras):</label>
-				<input id="nc-id" class="input" maxlength="4" placeholder="Ej: HUSA" bind:value={newId} on:input={() => (newId = newId.toUpperCase().slice(0, 4))} />
+				<SpotlightInput id="nc-id" name="nc-id" placeholder="Ej: HUSA" bind:value={newId} on:input={() => (newId = newId.toUpperCase().slice(0, 4))} />
 			</div>
 			<div class="field">
 				<label for="nc-nombre">Razón social:</label>
-				<input id="nc-nombre" class="input" placeholder="Ej: Hussmann América…" bind:value={newNombre} />
+				<SpotlightInput id="nc-nombre" name="nc-nombre" placeholder="Ej: Hussmann América…" bind:value={newNombre} />
 			</div>
 			<div class="field">
 				<label for="nc-dias">Días de pago:</label>
-				<input id="nc-dias" type="number" class="input" min="0" bind:value={newDias} />
+				<Input id="nc-dias" type="number" bind:value={newDias} />
 			</div>
-			<button class="btn btn-primary btn-block" on:click={crear} disabled={busy}><Save size={16} /> Guardar cliente</button>
-		</div>
+			<CoolButton label="Guardar cliente" onClick={crear} disabled={busy} loading={busy} />
+		</Card>
 	{/if}
 
 	{#if selId}
-		<div class="card" style="margin-bottom: 0.75rem; border-color: rgba(255,107,0,0.35);">
+		<Card style="margin-bottom: 0.75rem; border-color: rgba(255,107,0,0.35);">
 			<div class="card-title">✏️ Editar: {selId}</div>
 			<div class="field">
 				<label for="ec-nombre">Razón social:</label>
-				<input id="ec-nombre" class="input" bind:value={editNombre} />
+				<SpotlightInput id="ec-nombre" name="ec-nombre" bind:value={editNombre} />
 			</div>
 			<div class="field">
 				<label for="ec-dias">Días de pago:</label>
-				<input id="ec-dias" type="number" class="input" min="0" bind:value={editDias} />
+				<Input id="ec-dias" type="number" bind:value={editDias} />
 			</div>
 			<div class="grid-2" style="margin-bottom: 0.5rem;">
-				<button class="btn btn-secondary btn-block" on:click={() => (selId = null)}><X size={16} /> Cancelar</button>
-				<button class="btn btn-primary btn-block" on:click={guardarEdicion} disabled={busy}><Save size={16} /> Guardar</button>
+				<Button variant="secondary" fullWidth onclick={() => (selId = null)}><X size={16} /> Cancelar</Button>
+				<CoolButton label="Guardar" onClick={guardarEdicion} disabled={busy} loading={busy} />
 			</div>
 			<HoldButton label="Eliminar cliente" onConfirm={eliminar} disabled={busy} size="md" block={true} />
-		</div>
+		</Card>
 	{/if}
 
 	{#if error}
@@ -247,8 +255,8 @@
 	<p style="color: var(--color-text-muted); font-size: var(--font-size-xs);">Mostrando {filtrados.length} de {totalClientes} clientes (página {paginaActual} de {Math.max(1, Math.ceil(totalClientes / porPagina))}).</p>
 	{#if totalClientes > porPagina}
 		<div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem;">
-			<button class="btn btn-secondary" disabled={paginaActual <= 1} on:click={() => { paginaActual--; cargar(); }}><ArrowLeft size={16} /> Anterior</button>
-			<button class="btn btn-secondary" disabled={paginaActual >= Math.ceil(totalClientes / porPagina)} on:click={() => { paginaActual++; cargar(); }}>Siguiente <ArrowRight size={16} /></button>
+			<Button variant="secondary" disabled={paginaActual <= 1} onclick={() => { paginaActual--; cargar(); }}><ArrowLeft size={16} /> Anterior</Button>
+			<Button variant="secondary" disabled={paginaActual >= Math.ceil(totalClientes / porPagina)} onclick={() => { paginaActual++; cargar(); }}>Siguiente <ArrowRight size={16} /></Button>
 		</div>
 	{/if}
 
@@ -276,6 +284,7 @@
 		</div>
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.card-title { font-weight: 700; font-size: var(--font-size-base); margin-bottom: 0.25rem; }

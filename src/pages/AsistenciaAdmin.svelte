@@ -17,10 +17,13 @@
 	la red y no de un checador.
 -->
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
+	import Button from '$lib/components/Button.svelte';
 	import { RefreshCw, AlertTriangle } from 'lucide-svelte';
 
 	import { onMount, onDestroy } from 'svelte';
 	import { auth } from '$lib/stores/auth.js';
+import Card from '$lib/components/Card.svelte';
 import EmptyState from '$lib/components/EmptyState.svelte';
 import LoadingState from '$lib/components/LoadingState.svelte';
 import ErrorState from '$lib/components/ErrorState.svelte';
@@ -151,6 +154,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	});
 </script>
 
+<BlurFade>
 <!-- Barra: refresco a la mano + de cuándo son los datos que se ven. -->
 <div class="embed-bar">
 	<span class="actualizado">
@@ -162,9 +166,9 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 			{#if datos.ultimo_evento}<span class="dim">· último movimiento {datos.ultimo_evento.slice(11)}</span>{/if}
 		{/if}
 	</span>
-	<button class="btn btn-sm btn-secondary" onclick={() => cargar()} disabled={loading}>
+	<Button variant="secondary" size="sm" onclick={() => cargar()} disabled={loading}>
 		{loading ? 'Cargando…' : '<RefreshCw size={16} /> Actualizar'}
-	</button>
+	</Button>
 </div>
 
 <!--
@@ -211,7 +215,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	{:else if error}
 		<ErrorState message={error} onRetry={cargar} />
 	{:else if error}
-	<div class="card"><p class="err">{error}</p></div>
+	<Card><p class="err">{error}</p></Card>
 {:else if datos.estado === 'sin_datos'}
 	<div class="empty">
 		Todavía no hay ningún registro de hoy.
@@ -259,6 +263,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 						</div>
 						<div class="datos">
 							<div class="nombre">{p.nombre}</div>
+							<div class="mac">{p.macs?.length ? p.macs.join(' · ') : 'Sin MAC registrada'}</div>
 							{#if p.en_sitio && p.reingreso}
 								<!-- Salió y volvió: la salida no se muestra (ya no aplica), pero
 								     sí cuándo entró en la visita en la que sigue. -->
@@ -296,6 +301,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	minutos y no siempre detectan todas las entradas ni todas las salidas.
 	<b>Es información orientativa, no un registro oficial de asistencia.</b>
 </p>
+</BlurFade>
 
 
 <style>
@@ -421,6 +427,12 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		font-weight: 700;
 		font-size: var(--font-size-base);
 		line-height: 1.25;
+		overflow-wrap: anywhere;
+	}
+	.mac {
+		font-size: var(--font-size-xs);
+		color: var(--color-text-muted);
+		font-variant-numeric: tabular-nums;
 		overflow-wrap: anywhere;
 	}
 	.reingreso {

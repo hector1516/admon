@@ -1,4 +1,5 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
 	import { Save, Check, ArrowLeft, Activity } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
@@ -10,6 +11,8 @@
 import EmptyState from '$lib/components/EmptyState.svelte';
 import LoadingState from '$lib/components/LoadingState.svelte';
 import ErrorState from '$lib/components/ErrorState.svelte';
+import Button from '$lib/components/Button.svelte';
+import Card from '$lib/components/Card.svelte';
 
 	// Cambio rápido de estatus (los 3 colores del HUB).
 
@@ -86,9 +89,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	}
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" on:click={() => navigate(`/cotizaciones/${clave}`)} title="Volver"><ArrowLeft size={16} /></button>
+		<Button variant="secondary" size="sm" on:click={() => navigate(`/cotizaciones/${clave}`)} title="Volver"><ArrowLeft size={16} /></Button>
 		<h1><Activity size={20} /> Estatus {h ? folioFmt(h.folio ?? h.idLocal) : ''}</h1>
 	</div>
 
@@ -97,7 +101,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	{:else if error}
 		<ErrorState message={error} onRetry={cargar} />
 	{:else if error && !h}
-		<div class="card"><p style="color: var(--color-danger); margin: 0;">{error}</p></div>
+		<Card><p style="color: var(--color-danger); margin: 0;">{error}</p></Card>
 	{:else if h}
 		<div class="list">
 			{#each pagActual as op}
@@ -126,12 +130,13 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 			<div class="msg ok" style="margin-top: 0.75rem;">{msg}</div>
 		{/if}
 
-		<button class="btn btn-primary btn-block" style="margin-top: 0.75rem;" on:click={onGuardar} disabled={busy}>
+		<Button variant="primary btn-block" style="margin-top: 0.75rem;" on:click={onGuardar} disabled={busy}>
 			{busy ? 'Guardando…' : '<Save size={16} /> Guardar estatus'}
-		</button>
+		</Button>
 		<p class="hint" style="margin-top: 0.5rem;">Actual: {COLOR_LABEL[h.color] || h.color}</p>
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.estatus-opt.sel { border-color: var(--color-primary); }

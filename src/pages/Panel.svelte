@@ -1,4 +1,5 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
 	import { ArrowLeft, ChartBar } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
@@ -9,6 +10,7 @@
 import EmptyState from '$lib/components/EmptyState.svelte';
 import LoadingState from '$lib/components/LoadingState.svelte';
 import ErrorState from '$lib/components/ErrorState.svelte';
+import Button from '$lib/components/Button.svelte';
 
 	// 📊 Dashboard (el botón del menú): página contenedora de PESTAÑAS con
 	// las funciones nuevas de la app. Hoy vive aquí la pantalla de la TV
@@ -42,9 +44,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	});
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></button>
+		<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
 		<h1><ChartBar size={20} /> Dashboard</h1>
 	</div>
 
@@ -66,6 +69,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		<PantallaTv />
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	/* Barra de pestañas del Dashboard */

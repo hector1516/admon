@@ -1,4 +1,7 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
+	import Card from '$lib/components/Card.svelte';
+	import Button from '$lib/components/Button.svelte';
 	import { Briefcase, Radio, ArrowLeft, ArrowRight, Users } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
@@ -92,10 +95,11 @@ usuarios = Array.isArray(res) ? res : (res.items || []);
 	});
 </script>
 
+<BlurFade>
 <div class:page={!embebido}>
 	{#if !embebido}
 		<div class="header">
-			<button class="btn btn-sm btn-secondary" on:click={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></button>
+			<Button variant="secondary" size="sm" on:click={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
 			<h1><Users size={20} /> Administrador de usuarios</h1>
 		</div>
 	{:else}
@@ -106,10 +110,10 @@ usuarios = Array.isArray(res) ? res : (res.items || []);
 		</div>
 	{/if}
 
-	<div class="card" style="margin-bottom: 0.75rem;">
+	<Card style="margin-bottom: 0.75rem;">
 		<p style="color: var(--color-text-muted); font-size: var(--font-size-xs); text-transform: uppercase; margin: 0 0 0.25rem;">Total usuarios</p>
 		<p style="font-size: var(--font-size-2xl); font-weight: 700; margin: 0;">{usuarios.length}</p>
-	</div>
+	</Card>
 
 	{#if loading}
 		<LoadingState message="Cargando usuarios..." />
@@ -160,6 +164,7 @@ usuarios = Array.isArray(res) ? res : (res.items || []);
 		<Paginacion total={usuarios.length} bind:pagina porPagina={POR_PAGINA} etiqueta="usuarios" />
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	/* Título de la sección cuando esta vista va dentro de una pestaña

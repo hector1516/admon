@@ -1,6 +1,9 @@
 """api/routers/asistencia.py — endpoint de asistencia (Fase 4)."""
 from fastapi import APIRouter, HTTPException, Depends, Request
+from fastapi.responses import Response
 from typing import Optional, List
+from datetime import date, datetime, timedelta
+import io
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from tz_mx import now_mx
@@ -131,6 +134,22 @@ def get_asistencia(current_user: dict = Depends(get_current_user)):
         cursor_foto.execute("SELECT IdUsuario FROM HUB_UsuariosFotos")
         con_foto = {int(r[0]) for r in cursor_foto.fetchall()}
 
+        cursor_mac = conn.cursor(as_dict=True)
+        cursor_mac.execute("""
+            SELECT IdUsuario, MACAddress
+            FROM HUB_NetworkDevices
+            WHERE IdUsuario IS NOT NULL
+              AND LTRIM(RTRIM(ISNULL(MACAddress, ''))) <> ''
+            ORDER BY Activo DESC, Id DESC
+        """)
+        macs_por_usuario = {}
+        for r in cursor_mac.fetchall() or []:
+            uid = int(r["IdUsuario"])
+            mac = str(r.get("MACAddress") or "").strip()
+            if mac and mac not in macs_por_usuario.setdefault(uid, []):
+                macs_por_usuario[uid].append(mac)
+        cursor_mac.close()
+
         def _txt(fecha):
             return fecha.strftime("%Y-%m-%d %H:%M") if fecha else ""
 
@@ -171,6 +190,8 @@ def get_asistencia(current_user: dict = Depends(get_current_user)):
                 "eventos": int(f.get("eventos") or 0),
                 "en_sitio": en_sitio,
                 "tiene_foto": int(f["id_usuario"]) in con_foto,
+                "macs": macs_por_usuario.get(int(f["id_usuario"]), []),
+                "mac": (macs_por_usuario.get(int(f["id_usuario"])) or [""])[0],
             })
 
         dentro = sum(1 for p in personas if p["en_sitio"])
@@ -271,6 +292,235 @@ def get_asistencia(current_user: dict = Depends(get_current_user)):
     finally:
         # La conexión se cierra aquí, ya con el último SELECT hecho: todas las
         # consultas de arriba (personas, fotos, frescura y marcha) salen de ella.
+        if conn is not None:
+            conn.close()
+
+
+# --- Asistencia calculada (HUB_AsistenciaDiaria + MAC del dispositivo) ---------
+
+_ESTADOS_CALC = {
+    "CALCULADA": ("Normal", "ok"),
+    "TARDE": ("Tarde", "warn"),
+    "SALIDA_TEMPRANA": ("Salida temprana", "warn"),
+    "INDETERMINADO": ("Indeterminado", "info"),
+    "AUSENTE": ("Ausente", "bad"),
+    "SIN_DATOS": ("Sin datos", ""),
+    "NO_APLICA": ("No aplica", ""),
+}
+
+
+def _fmt_tiempo(valor):
+    if valor is None:
+        return ""
+    if hasattr(valor, "strftime"):
+        return valor.strftime("%H:%M")
+    texto = str(valor).strip()
+    return texto[:5] if texto else ""
+
+
+def _fmt_ventana_calc(piso, techo, real=None):
+    if piso or techo:
+        return f"{_fmt_tiempo(piso) or '—'}–{_fmt_tiempo(techo) or '—'}"
+    return _fmt_tiempo(real) or "—"
+
+
+def _fecha_calc(valor):
+    if hasattr(valor, "strftime"):
+        return valor.strftime("%Y-%m-%d")
+    return str(valor or "")[:10]
+
+
+def _datos_asistencia_calculada(conn, desde, hasta, id_usuario=None):
+    cur = conn.cursor(as_dict=True)
+    try:
+        sql = """
+            SELECT ad.IdUsuario, u.Nombre, ad.Fecha,
+                   ad.HoraEntradaEsperada, ad.HoraSalidaEsperada,
+                   ad.HoraEntradaReal, ad.HoraSalidaReal,
+                   ad.EntradaPiso, ad.EntradaTecho,
+                   ad.SalidaPiso, ad.SalidaTecho,
+                   ad.MinutosTarde, ad.MinutosAntes,
+                   ad.Estado, ad.Observaciones, ad.EscaneosDia,
+                   ad.GapMaximoMin, t.Nombre AS TurnoNombre
+            FROM HUB_AsistenciaDiaria ad
+            JOIN HUB_Users u ON u.Id = ad.IdUsuario
+            LEFT JOIN HUB_Turnos t ON t.Id = ad.IdTurno
+            WHERE ad.Fecha >= %s AND ad.Fecha <= %s
+        """
+        params = [desde, hasta]
+        if id_usuario:
+            sql += " AND ad.IdUsuario = %s"
+            params.append(int(id_usuario))
+        sql += " ORDER BY u.Nombre, ad.Fecha"
+        cur.execute(sql, tuple(params))
+        filas = cur.fetchall() or []
+
+        cur.execute("""
+            SELECT IdUsuario, MACAddress
+            FROM HUB_NetworkDevices
+            WHERE IdUsuario IS NOT NULL
+              AND LTRIM(RTRIM(ISNULL(MACAddress, ''))) <> ''
+            ORDER BY Activo DESC, Id DESC
+        """)
+        macs_por_usuario = {}
+        for r in cur.fetchall() or []:
+            uid = int(r["IdUsuario"])
+            mac = str(r.get("MACAddress") or "").strip()
+            if mac and mac not in macs_por_usuario.setdefault(uid, []):
+                macs_por_usuario[uid].append(mac)
+    finally:
+        cur.close()
+
+    por_usuario = {}
+    orden = []
+    for f in filas:
+        uid = int(f["IdUsuario"])
+        if uid not in por_usuario:
+            por_usuario[uid] = {
+                "id_usuario": uid,
+                "usuario": f.get("Nombre") or f"Usuario {uid}",
+                "macs": macs_por_usuario.get(uid, []),
+                "dias": [],
+            }
+            orden.append(uid)
+        codigo = (f.get("Estado") or "CALCULADA").upper()
+        etiqueta, tono = _ESTADOS_CALC.get(
+            codigo, (str(f.get("Estado") or "Normal"), ""))
+        por_usuario[uid]["dias"].append({
+            "fecha": _fecha_calc(f.get("Fecha")),
+            "entrada": _fmt_ventana_calc(f.get("EntradaPiso"),
+                                          f.get("EntradaTecho"),
+                                          f.get("HoraEntradaReal")),
+            "salida": _fmt_ventana_calc(f.get("SalidaPiso"),
+                                         f.get("SalidaTecho"),
+                                         f.get("HoraSalidaReal")),
+            "entrada_esperada": _fmt_tiempo(f.get("HoraEntradaEsperada")),
+            "salida_esperada": _fmt_tiempo(f.get("HoraSalidaEsperada")),
+            "estado": etiqueta,
+            "estado_codigo": codigo,
+            "tone": tono,
+            "turno": f.get("TurnoNombre") or "",
+            "minutos_tarde": f.get("MinutosTarde") or 0,
+            "minutos_antes": f.get("MinutosAntes") or 0,
+            "escaneos": f.get("EscaneosDia"),
+            "gap_max": f.get("GapMaximoMin"),
+            "observaciones": f.get("Observaciones") or "",
+        })
+    return [por_usuario[uid] for uid in orden]
+
+
+def _rango_calc(desde, hasta):
+    def _parse(valor):
+        if not valor:
+            return None
+        try:
+            return datetime.strptime(str(valor)[:10], "%Y-%m-%d").date()
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Fecha inválida (YYYY-MM-DD)")
+
+    hoy = date.today()
+    ini = _parse(desde) or (hoy - timedelta(days=7))
+    fin = _parse(hasta) or hoy
+    if ini > fin:
+        ini, fin = fin, ini
+    return ini, fin
+
+
+@router.get("/api/asistencia/calculada")
+def asistencia_calculada(
+    desde: Optional[str] = None,
+    hasta: Optional[str] = None,
+    id_usuario: Optional[int] = None,
+    current_user: dict = Depends(get_current_user),
+):
+    """Registros del cálculo automático de asistencia (HUB_AsistenciaDiaria)
+    con las MAC de los teléfonos/dispositivos de cada usuario."""
+    if not current_user.get("acceso_usuarios"):
+        raise HTTPException(status_code=403, detail="No access")
+    ini, fin = _rango_calc(desde, hasta)
+    conn = get_connection()
+    try:
+        usuarios = _datos_asistencia_calculada(conn, ini, fin, id_usuario)
+        return {
+            "desde": ini.strftime("%Y-%m-%d"),
+            "hasta": fin.strftime("%Y-%m-%d"),
+            "usuarios": usuarios,
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+@router.get("/api/asistencia/calculada/reporte")
+def reporte_asistencia_calculada(
+    desde: Optional[str] = None,
+    hasta: Optional[str] = None,
+    id_usuario: Optional[int] = None,
+    current_user: dict = Depends(get_current_user),
+):
+    """PDF de los registros calculados, con MAC por usuario."""
+    if not current_user.get("acceso_usuarios"):
+        raise HTTPException(status_code=403, detail="No access")
+    ini, fin = _rango_calc(desde, hasta)
+    conn = get_connection()
+    try:
+        usuarios = _datos_asistencia_calculada(conn, ini, fin, id_usuario)
+        if not usuarios:
+            raise HTTPException(status_code=404, detail="Sin asistencias en ese periodo")
+        from reportlab.lib import colors
+        from reportlab.lib.pagesizes import letter
+        from reportlab.lib.styles import getSampleStyleSheet
+        from reportlab.lib.units import mm
+        from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+        buf = io.BytesIO()
+        titulo = "Reporte de asistencia (cálculo por red)"
+        if id_usuario:
+            titulo += f" · {usuarios[0]['usuario']}"
+        doc = SimpleDocTemplate(
+            buf, pagesize=letter, title=titulo,
+            leftMargin=16 * mm, rightMargin=16 * mm,
+            topMargin=14 * mm, bottomMargin=14 * mm,
+        )
+        estilos = getSampleStyleSheet()
+        historia = [
+            Paragraph(titulo, estilos["Title"]),
+            Paragraph(f"Del {ini.strftime('%Y-%m-%d')} al {fin.strftime('%Y-%m-%d')}", estilos["Normal"]),
+            Spacer(1, 5 * mm),
+        ]
+        for u in usuarios:
+            macs = ", ".join(u.get("macs") or []) or "Sin MAC registrada"
+            historia.append(Paragraph(u["usuario"], estilos["Heading2"]))
+            historia.append(Paragraph(f"MAC: {macs}", estilos["Normal"]))
+            filas = [["Fecha", "Entrada", "Salida", "Estado"]]
+            for d in u["dias"]:
+                filas.append([d["fecha"], d["entrada"], d["salida"], d["estado"]])
+            tabla = Table(filas, colWidths=[27 * mm, 43 * mm, 43 * mm, 35 * mm])
+            tabla.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1E293B")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#CBD5E1")),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F8FAFC")]),
+            ]))
+            historia += [tabla, Spacer(1, 5 * mm)]
+        doc.build(historia)
+        nombre = "asistencia" + (f"_u{id_usuario}" if id_usuario else "_general")
+        return Response(
+            content=buf.getvalue(),
+            media_type="application/pdf",
+            headers={"Content-Disposition":
+                     f'attachment; filename="{nombre}_{ini.isoformat()}_{fin.isoformat()}.pdf"'},
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error generando PDF: {str(e)}")
+    finally:
         if conn is not None:
             conn.close()
 

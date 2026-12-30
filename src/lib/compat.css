@@ -1,0 +1,104 @@
+/* compat.css — Compatibilidad temporal: mapea clases viejas a tokens del shell.
+   Se elimina cuando todas las páginas usen los componentes del shell. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.1s, opacity 0.15s, background 0.15s;
+  min-height: 36px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8rem;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn-sm { min-height: 32px; padding: 0.3rem 0.6rem; font-size: 0.75rem; }
+.btn-lg { min-height: 44px; padding: 0.6rem 1.2rem; font-size: 0.9rem; }
+.btn-full { width: 100%; }
+
+.btn-primary { background: var(--color-primary, #ff6b00); color: #fff; border-color: var(--color-primary, #ff6b00); }
+.btn-primary:hover { background: var(--color-primary-light, #ff8c33); }
+.btn-secondary { background: var(--color-surface, #1e293b); color: var(--color-text, #e2e8f0); border-color: rgba(255,255,255,0.1); }
+.btn-secondary:hover { background: rgba(255,255,255,0.05); }
+.btn-danger { background: var(--color-danger, #ef4444); color: #fff; border-color: var(--color-danger, #ef4444); }
+.btn-danger:hover { background: #dc2626; }
+.btn-ghost { background: transparent; color: var(--color-text-muted, #94a3b8); }
+.btn-ghost:hover { background: rgba(255,255,255,0.05); color: var(--color-text, #e2e8f0); }
+
+.card {
+  background: var(--color-surface, #1e293b);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 12px;
+  padding: 0.75rem;
+  transition: transform 0.15s, border-color 0.15s;
+}
+.card:hover { border-color: rgba(255,107,0,0.3); }
+
+.panel {
+  background: var(--color-surface, #1e293b);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  background: var(--color-surface, #1e293b);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  color: var(--color-text, #e2e8f0);
+  font-size: 0.875rem;
+  min-height: 40px;
+  transition: border-color 0.15s;
+}
+.input:focus { outline: none; border-color: var(--color-primary, #ff6b00); }
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.modal-content {
+  background: var(--color-surface, #1e293b);
+  border-radius: 12px;
+  padding: 1.5rem;
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow: auto;
+}
+
+@media (max-width: 640px) {
+  .btn { min-height: 40px; }
+  .card { padding: 0.5rem; }
+  .modal-content { max-width: 95vw; padding: 1rem; }
+  /* Tablas con scroll horizontal */
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  /* Formularios en columna */
+  .form-row, .grid-2, .grid-3 { flex-direction: column !important; }
+  .form-row input, .form-row select, .grid-2 input, .grid-2 select { width: 100%; }
+  /* Headers compactos */
+  .header { flex-wrap: wrap; gap: 0.5rem; }
+  /* Modales full-width en móvil */
+  .modal-content { width: 95vw; max-width: 95vw; }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  /* Tablet: 2 columnas para grids */
+  .grid-3 { grid-template-columns: repeat(2, 1fr) !important; }
+  .module-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (min-width: 1025px) {
+  /* Desktop: layout completo */
+  .module-grid { grid-template-columns: repeat(4, 1fr); }
+}

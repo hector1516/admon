@@ -1,5 +1,9 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
 	import { onMount } from 'svelte';
+	import Button from '$lib/components/Button.svelte';
+	import Card from '$lib/components/Card.svelte';
+	import Input from '$lib/components/Input.svelte';
 	import { api } from '$lib/api.js';
 	import { auth } from '$lib/stores/auth.js';
 	import { navigate } from '$lib/router.js';
@@ -75,21 +79,22 @@
 	}
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
 		<div class="brand-col" style="display: flex; align-items: center; gap: 0.5rem;">
-			<button class="btn btn-sm btn-secondary" onclick={() => navigate('/dashboard')} title="Volver">
+			<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver">
 				Volver
-			</button>
+			</Button>
 			<h1 class="brand">Bitácora de Actividad</h1>
 		</div>
 		<ActionsBar onlogout={onSalir} />
 	</div>
 
 	<!-- Filtros -->
-	<div class="card" style="margin-bottom: 1rem; padding: 1rem;">
+	<Card style="margin-bottom: 1rem; padding: 1rem;">
 		<div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
-			<input type="text" class="input" placeholder="Usuario..." bind:value={filtroUsuario} style="flex: 1; min-width: 120px;" />
+			<Input type="text" placeholder="Usuario..." bind:value={filtroUsuario} style="flex: 1; min-width: 120px;" />
 			<select class="input" bind:value={filtroModulo} style="min-width: 100px;">
 				<option value="">Todos los módulos</option>
 				<option value="COT">Cotizaciones</option>
@@ -109,10 +114,10 @@
 					<option value={t}>{t}</option>
 				{/each}
 			</select>
-			<button class="btn btn-sm btn-primary" onclick={cargar}>Filtrar</button>
-			<button class="btn btn-sm btn-secondary" onclick={limpiar}>Limpiar >30d</button>
+			<Button variant="primary" size="sm" onclick={cargar}>Filtrar</Button>
+			<Button variant="secondary" size="sm" onclick={limpiar}>Limpiar >30d</Button>
 		</div>
-	</div>
+	</Card>
 
 	{#if cargando}
 		<div class="empty">
@@ -129,7 +134,7 @@
 			<p>Sin registros en la bitácora.</p>
 		</div>
 	{:else}
-		<div class="card">
+		<Card>
 			{#each logs as log (log.id)}
 				<div class="log-row">
 					<span class="log-fecha">{log.fecha}</span>
@@ -142,12 +147,13 @@
 					{/if}
 				</div>
 			{/each}
-		</div>
+		</Card>
 		<div style="text-align: center; margin-top: 0.5rem; font-size: var(--font-size-xs); color: var(--color-text-muted);">
 			Mostrando {logs.length} registros
 		</div>
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.brand-col { display: flex; flex-direction: column; gap: 0; }

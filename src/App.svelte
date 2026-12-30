@@ -25,7 +25,6 @@
 	import UsuarioDetalle from './pages/UsuarioDetalle.svelte';
 	import Admin from './pages/Admin.svelte';
 import AsistenciaHorasExtras from './pages/AsistenciaHorasExtras.svelte';
-import MiAsistencia from './pages/MiAsistencia.svelte';
 	import Clientes from './pages/Clientes.svelte';
 import Automoviles from './pages/Automoviles.svelte';
 	import ClienteDetalle from './pages/ClienteDetalle.svelte';
@@ -161,7 +160,6 @@ import EstatusServicios from './pages/EstatusServicios.svelte';
 			shellVersion={SHELL_VERSION}
 			fetcher={shellFetch}
 			onsync={shellSync}
-			destacado="/mi_asistencia"
 			navItems={['/dashboard', '/legends', '/perfil']}
 		/>
 	{/if}
@@ -191,8 +189,6 @@ import EstatusServicios from './pages/EstatusServicios.svelte';
 				<CotizacionEstatus clave={$path.split('/')[2]} />
 			{:else if $path.startsWith('/cotizaciones/')}
 				<CotizacionDetalle clave={$path.split('/')[2]} />
-{:else if $path === '/mi_asistencia'}
-			<MiAsistencia />
 		{:else if $path === '/asistencia'}
 			<AsistenciaHorasExtras />
 		{:else if $path === '/admin'}

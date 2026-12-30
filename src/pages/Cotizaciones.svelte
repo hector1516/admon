@@ -1,4 +1,5 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
 	import { onMount } from 'svelte';
 import { ArrowLeft, Plus, Clock, Minus, Scale, ClipboardList } from 'lucide-svelte';
 	import { navigate } from '$lib/router.js';
@@ -10,6 +11,9 @@ import { ArrowLeft, Plus, Clock, Minus, Scale, ClipboardList } from 'lucide-svel
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import LoadingState from '$lib/components/LoadingState.svelte';
 	import ErrorState from '$lib/components/ErrorState.svelte';
+	import Button from '$lib/components/Button.svelte';
+	import Card from '$lib/components/Card.svelte';
+	import Input from '$lib/components/Input.svelte';
 	import { logError, logClick, ERROR_CODES } from '$lib/audit.js';
 	import { logAction } from '$lib/audit.js';
 	import { cacheGet, cacheSet, TTL } from '$lib/cache.js';
@@ -96,27 +100,27 @@ import { ArrowLeft, Plus, Clock, Minus, Scale, ClipboardList } from 'lucide-svel
 	});
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" on:click={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></button>
+		<Button variant="secondary" size="sm" on:click={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
 		<h1><ClipboardList size={20} /> Cotizaciones</h1>
 		<div style="flex:1"></div>
-		<button class="btn btn-sm btn-secondary" on:click={() => navigate('/cotizaciones/comparar')} title="Comparar cotizaciones"><Scale size={16} /></button>
-		<button class="btn btn-sm btn-primary" on:click={() => navigate('/cotizaciones/nueva')} title="Nueva cotización"><Plus size={16} /></button>
+		<Button variant="secondary" size="sm" on:click={() => navigate('/cotizaciones/comparar')} title="Comparar cotizaciones"><Scale size={16} /></Button>
+		<Button variant="primary" size="sm" on:click={() => navigate('/cotizaciones/nueva')} title="Nueva cotización"><Plus size={16} /></Button>
 	</div>
 
 	<div class="field">
-		<input
-			class="input"
+		<Input
 			placeholder="folio, cliente, contacto, autor, descripción o monto"
 			bind:value={busqueda}
 		/>
 	</div>
 
 	{#if !$online}
-		<div class="card" style="margin-bottom: 0.75rem; border-color: rgba(239,68,68,0.4);">
+		<Card style="margin-bottom: 0.75rem; border-color: rgba(239,68,68,0.4);">
 			<p style="margin: 0; font-size: var(--font-size-sm);">📡 Sin conexión — mostrando datos guardados.</p>
-		</div>
+		</Card>
 	{/if}
 
 	<p style="color: var(--color-text-muted); font-size: var(--font-size-xs);">
@@ -174,6 +178,7 @@ import { ArrowLeft, Plus, Clock, Minus, Scale, ClipboardList } from 'lucide-svel
 			porPagina={POR_PAGINA} etiqueta="cotizaciones" />
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.page { max-width: 1400px; margin: 0 auto; padding: 1rem; }

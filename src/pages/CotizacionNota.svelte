@@ -1,4 +1,5 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
 	import { Save, ArrowLeft, FilePen } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
@@ -9,6 +10,8 @@
 import EmptyState from '$lib/components/EmptyState.svelte';
 import LoadingState from '$lib/components/LoadingState.svelte';
 import ErrorState from '$lib/components/ErrorState.svelte';
+import Button from '$lib/components/Button.svelte';
+import Card from '$lib/components/Card.svelte';
 
 	let { clave } = $props();
 
@@ -63,9 +66,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	}
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" on:click={() => navigate(`/cotizaciones/${clave}`)} title="Volver"><ArrowLeft size={16} /></button>
+		<Button variant="secondary" size="sm" on:click={() => navigate(`/cotizaciones/${clave}`)} title="Volver"><ArrowLeft size={16} /></Button>
 		<h1><FilePen size={20} /> Nota interna {folio != null ? folioFmt(folio) : ''}</h1>
 	</div>
 
@@ -74,7 +78,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	{:else if error}
 		<ErrorState message={error} onRetry={cargar} />
 	{:else}
-		<div class="card">
+		<Card>
 			<div class="field">
 				<label for="nt-text">Nota / comentarios:</label>
 				<textarea
@@ -93,12 +97,13 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 				<div class="msg ok">{msg}</div>
 			{/if}
 
-			<button class="btn btn-primary btn-block" on:click={onGuardar} disabled={busy}>
+			<Button variant="primary btn-block" on:click={onGuardar} disabled={busy}>
 				{busy ? 'Guardando…' : '<Save size={16} /> Guardar nota'}
-			</button>
-		</div>
+			</Button>
+		</Card>
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.msg { padding: 0.6rem 0.75rem; border-radius: 8px; font-size: var(--font-size-sm); margin-bottom: 0.75rem; }

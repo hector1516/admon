@@ -1,10 +1,12 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
 	import { onMount } from 'svelte';
 	import { api } from '$lib/api.js';
 	import { auth } from '$lib/stores/auth.js';
 	import { navigate } from '$lib/router.js';
 	import ActionsBar from '$lib/components/ActionsBar.svelte';
-	import { Activity, Server, Globe, Cloud, Database, Mail, Shield, Wifi, HardDrive, RefreshCw, ArrowLeft, X, CheckCircle, AlertTriangle, XCircle, HelpCircle, Clock, TrendingUp } from 'lucide-svelte';
+import Button from '$lib/components/Button.svelte';
+import { Activity, Server, Globe, Cloud, Database, Mail, Shield, Wifi, HardDrive, RefreshCw, ArrowLeft, X, CheckCircle, AlertTriangle, XCircle, HelpCircle, Clock, TrendingUp } from 'lucide-svelte';
 
 	let { onSalir = null } = $props();
 
@@ -153,12 +155,13 @@
 	}
 </script>
 
+<BlurFade>
 <div class="page">
 	<div class="header">
 		<div class="brand-col" style="display: flex; align-items: center; gap: 0.5rem;">
-			<button class="btn btn-sm btn-secondary" onclick={() => navigate('/dashboard')} title="Volver">
+			<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver">
 				<ArrowLeft size={16} /> Volver
-			</button>
+			</Button>
 			<h1 class="brand">Estatus de Servicios</h1>
 		</div>
 		<ActionsBar onlogout={onSalir} />
@@ -167,7 +170,7 @@
 	{#if error}
 		<div class="alert alert-warning">
 			<span>{error}</span>
-			<button class="btn btn-sm" onclick={cargar}>Reintentar</button>
+			<Button variant="secondary" size="sm" onclick={cargar}>Reintentar</Button>
 		</div>
 	{/if}
 
@@ -194,9 +197,9 @@
 				<span class="resumen-label">Sin datos</span>
 			</div>
 			<div class="resumen-actions">
-				<button class="btn btn-sm btn-primary" onclick={verificarAhora} disabled={cargando}>
+				<Button variant="primary" size="sm" onclick={verificarAhora} disabled={cargando}>
 					<RefreshCw size={14} /> {cargando ? 'Verificando...' : 'Verificar todo'}
-				</button>
+				</Button>
 				<label class="toggle-auto">
 					<input type="checkbox" bind:checked={autoRefresh} />
 					Auto 60s
@@ -269,9 +272,9 @@
 					</div>
 
 					<div style="margin: 0.75rem 0;">
-						<button class="btn btn-sm btn-primary" onclick={() => verificarUno(detalle.id)}>
+						<Button variant="primary" size="sm" onclick={() => verificarUno(detalle.id)}>
 							Verificar ahora
-						</button>
+						</Button>
 						{#if detalle.url_status}
 							<a class="btn btn-sm btn-secondary" href={detalle.url_status} target="_blank" rel="noopener">
 								Pagina de status
@@ -338,6 +341,7 @@
 		</div>
 	{/if}
 </div>
+</BlurFade>
 
 <style>
 	.brand-col { display: flex; flex-direction: column; gap: 0; }

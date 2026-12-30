@@ -1,4 +1,5 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
 	import { Upload, Clock, Play, Recycle, SkipForward, AlertTriangle, ImageIcon, CheckCircle } from 'lucide-svelte';
 
 	import { onMount, onDestroy } from 'svelte';
@@ -8,6 +9,9 @@ import HoldButton from '$lib/components/HoldButton.svelte';
 import EmptyState from '$lib/components/EmptyState.svelte';
 import LoadingState from '$lib/components/LoadingState.svelte';
 import ErrorState from '$lib/components/ErrorState.svelte';
+import Button from '$lib/components/Button.svelte';
+import Card from '$lib/components/Card.svelte';
+import Input from '$lib/components/Input.svelte';
 
 	// Pestaña "Pantalla de la TV" del módulo Notas.
 	//
@@ -35,6 +39,11 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	let tituloPortada = $state('');
 	let leyendoArchivo = $state(false);
 	let subiendo = $state(false);
+
+	// Social: día cuyas fotos de photo-gallery se muestran en la TV
+	let socialFecha = $state('');
+	let socialGuardando = $state(false);
+	let socialAviso = $state('');
 
 	async function cargarEstado() {
 		try {
@@ -64,6 +73,30 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		}
 	}
 
+	async function cargarSocial() {
+		try {
+			const d = await api.get('/pantalla/social');
+			socialFecha = d.fecha || '';
+		} catch (ex) {
+			error = ex.message || 'No se pudo leer la fecha de Social.';
+		}
+	}
+
+	async function guardarSocial() {
+		if (!socialFecha) return;
+		socialGuardando = true;
+		socialAviso = '';
+		error = '';
+		try {
+			const r = await api.post('/pantalla/social', { fecha: socialFecha });
+			socialAviso = '✅ Guardado. La TV lo toma en su próxima vuelta.';
+		} catch (ex) {
+			error = ex.message || 'No se pudo guardar la fecha.';
+		} finally {
+			socialGuardando = false;
+		}
+	}
+
 	// La TV publica las pantallas al arrancar y confirma los comandos: se
 	// refresca solo cada 5 s para que "confirmado" y "tv conectada" no queden
 	// congelados.
@@ -75,7 +108,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 
 	onMount(async () => {
 		if (!auth.isLoggedIn()) return;
-		await Promise.all([cargarEstado(), cargarPortada()]);
+		await Promise.all([cargarEstado(), cargarPortada(), cargarSocial()]);
 		empezarPolling();
 	});
 
@@ -178,12 +211,13 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	}
 </script>
 
+<BlurFade>
 <div class="pantalla-tv">
 	{#if aviso}<div class="msg ok">{aviso}</div>{/if}
 	{#if error}<div class="msg err"><AlertTriangle size={15} /> {error}</div>{/if}
 
 	<!-- ─────────── Control remoto ─────────── -->
-	<div class="card">
+	<Card>
 		<div class="card-title">📡 Control de la pantalla</div>
 
 		{#if cargando}
@@ -212,12 +246,12 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 			<!-- Pausa y seguir van juntos a propósito: dejar "pausa" sola
 			     congelaría la pantalla y en una TV eso parece una falla. -->
 			<div class="acciones">
-				<button class="btn btn-sm btn-primary" disabled={mandando} onclick={() => mandar('avanzar')}>
+				<Button variant="primary" size="sm" disabled={mandando} onclick={() => mandar('avanzar')}>
 					<SkipForward size={16} /> Avanzar
-				</button>
-				<button class="btn btn-sm btn-secondary" disabled={mandando} onclick={() => mandar('seguir')}>
+				</Button>
+				<Button variant="secondary" size="sm" disabled={mandando} onclick={() => mandar('seguir')}>
 					<Play size={16} /> Seguir rotando
-				</button>
+				</Button>
 			</div>
 
 			<p class="hint" style="margin-top: 0.5rem;">Cambiar a una pantalla concreta reinicia el contador a 45 s:</p>
@@ -235,10 +269,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 				{/each}
 			</div>
 		{/if}
-	</div>
+	</Card>
 
 	<!-- ─────────── Imagen de portada ─────────── -->
-	<div class="card">
+	<Card>
 		<div class="card-title"><ImageIcon size={16} /> Imagen de portada</div>
 		<p class="hint">
 			Imagen a pantalla completa que la TV muestra con un título encima
@@ -276,21 +310,22 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		</div>
 		<div class="field">
 			<label for="pantalla-titulo">Título sobrepuesto (vacío = "ECCSA en &lt;mes actual&gt;"):</label>
-			<input
+			<Input
 				id="pantalla-titulo"
-				class="input"
 				placeholder="ECCSA en Octubre"
 				bind:value={tituloPortada}
 				maxlength="120"
 			/>
 		</div>
-		<button
-			class="btn btn-sm btn-primary btn-block"
+		<Button
+			variant="primary"
+			size="sm"
+			fullWidth
 			disabled={!archivo || subiendo}
 			onclick={subirPortada}
 		>
 			{subiendo ? (leyendoArchivo ? '<Clock size={16} /> Subiendo…' : '<Clock size={16} /> Preparando…') : '<Upload size={16} /> Subir a la pantalla'}
-		</button>
+		</Button>
 
 		{#if historial.length > 1}
 			<p class="hint" style="margin-top: 0.9rem;">Historial:</p>
@@ -309,8 +344,45 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 				{/each}
 			</div>
 		{/if}
-	</div>
+	</Card>
+
+	<!-- ─────────── Social (fotos de photo-gallery) ─────────── -->
+	<Card>
+		<div class="card-title"><ImageIcon size={16} /> Social (fotos de eventos)</div>
+		<p class="hint">
+			Selecciona el día cuyas fotos de la app Galería ECCSA se muestran en la
+			pantalla "Social" de la TV. Las fotos se toman de photo-gallery.
+		</p>
+
+		{#if socialAviso}<div class="msg ok">{socialAviso}</div>{/if}
+
+		<div class="field">
+			<label for="social-fecha">Día a mostrar:</label>
+			<Input
+				id="social-fecha"
+				type="date"
+				bind:value={socialFecha}
+			/>
+		</div>
+
+		<Button
+			variant="primary"
+			size="sm"
+			fullWidth
+			disabled={!socialFecha || socialGuardando}
+			onclick={guardarSocial}
+		>
+			{socialGuardando ? 'Guardando…' : 'Guardar día'}
+		</Button>
+
+		{#if socialFecha}
+			<p class="hint" style="margin-top: 0.5rem;">
+				Día seleccionado: {socialFecha}. La TV lo toma en su próxima vuelta.
+			</p>
+		{/if}
+	</Card>
 </div>
+</BlurFade>
 
 <style>
 	.card-title { font-weight: 700; font-size: var(--font-size-base); margin-bottom: 0.25rem; }

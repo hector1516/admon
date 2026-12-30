@@ -1,4 +1,5 @@
 <script>
+	import BlurFade from '$lib/components/BlurFade.svelte';
 	import { Search, X, ArrowLeft, Minus, Plus, RefreshCw, Ticket, AlertTriangle, Receipt, Printer, Clock3, CheckCircle2, Circle, Fuel, FileText, Mail } from 'lucide-svelte';
 
 	import { onMount } from 'svelte';
@@ -9,6 +10,7 @@ import { getAutoImage, autoImageExists } from '$lib/autoImage.js';
 import EmptyState from '$lib/components/EmptyState.svelte';
 import LoadingState from '$lib/components/LoadingState.svelte';
 import ErrorState from '$lib/components/ErrorState.svelte';
+import Button from '$lib/components/Button.svelte';
 
 	// Detalle de un ticket de OxxoGas como PÁGINA COMPLETA
 	// (ruta /tickets_oxxogas/:id, deep-link soportado por el fallback SPA).
@@ -212,9 +214,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 <!-- Teclado: Esc cierra, +/− ajustan, 0 restablece. Inofensivo en móvil. -->
 <svelte:window onkeydown={onKey} />
 
+<BlurFade>
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" onclick={() => navigate('/tickets_oxxogas')} title="Volver al listado"><ArrowLeft size={16} /> Volver</button>
+		<Button variant="secondary" size="sm" onclick={() => navigate('/tickets_oxxogas')} title="Volver al listado"><ArrowLeft size={16} /> Volver</Button>
 		<h1><Ticket size={20} /> Ticket {t ? `#${t.folio}` : ''}</h1>
 		<div style="flex:1"></div>
 		{#if t}
@@ -225,9 +228,9 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 					<Printer size={16} /> Imprimir factura
 				</a>
 			{:else}
-				<button class="btn btn-sm btn-secondary" type="button" disabled title="Este ticket no tiene factura PDF enlazada">
+				<Button variant="secondary" size="sm" type="button" disabled title="Este ticket no tiene factura PDF enlazada">
 					<Printer size={16} /> Sin factura PDF
-				</button>
+				</Button>
 			{/if}
 		{/if}
 	</div>
@@ -352,7 +355,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 					{/if}
 				</div>
 
-				<button class="btn btn-secondary btn-back" onclick={() => navigate('/tickets_oxxogas')}><ArrowLeft size={16} /> Volver al listado de tickets</button>
+				<Button variant="secondary" class="btn-back" onclick={() => navigate('/tickets_oxxogas')}><ArrowLeft size={16} /> Volver al listado de tickets</Button>
 			</div>
 		</div>
 	{/if}
@@ -363,7 +366,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	     cierra con Esc, con ✕ o tocando el encuadre a 1x. -->
 	<div class="lightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada del ticket">
 		<div class="lb-bar">
-			<button class="btn btn-sm btn-secondary" onclick={cerrarZoom}><X size={16} /></button>
+			<Button variant="secondary" size="sm" onclick={cerrarZoom}><X size={16} /></Button>
 			<span class="lb-folio">🎫 #{t.folio}</span>
 			<div class="lb-spacer"></div>
 			<button class="lb-btn" onclick={() => zoomStep(-1)} disabled={zoom <= 1} aria-label="Alejar"><Minus size={16} /></button>
@@ -396,6 +399,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		<div class="lb-foot">Arrastra para mover · − / ＋ para el tamaño · toca la foto o pulsa ✕ para cerrar</div>
 	</div>
 {/if}
+</BlurFade>
 
 <style>
 	.page { max-width: 1200px; margin: 0 auto; padding: 1rem; }
