@@ -324,7 +324,7 @@ import Input from '$lib/components/Input.svelte';
 			disabled={!archivo || subiendo}
 			onclick={subirPortada}
 		>
-			{subiendo ? (leyendoArchivo ? '<Clock size={16} /> Subiendo…' : '<Clock size={16} /> Preparando…') : '<Upload size={16} /> Subir a la pantalla'}
+			{#if subiendo}<Clock size={16} /> {#if leyendoArchivo}Subiendo…{:else}Preparando…{/if}{:else}<Upload size={16} /> Subir a la pantalla{/if}
 		</Button>
 
 		{#if historial.length > 1}

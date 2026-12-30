@@ -459,7 +459,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 						disabled={busyFoto}
 						style="margin-top: 0.5rem;"
 					>
-							{busyFoto ? 'Quitando…' : '<Trash2 size={16} /> Quitar foto'}
+							{#if busyFoto}Quitando…{:else}<Trash2 size={16} /> Quitar foto{/if}
 						</Button>
 					{/if}
 				</div>
@@ -479,7 +479,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 				<div class="ficha-row">
 					<code class="ficha-url">{fichaUrl}</code>
 					<button class="btn btn-sm" on:click={copiarFicha}>
-						{copiado ? '<Check size={16} /> Copiado' : '<ClipboardList size={16} /> Copiar'}
+						{#if copiado}<Check size={16} /> Copiado{:else}<ClipboardList size={16} /> Copiar{/if}
 					</button>
 				</div>
 				<div class="ficha-extra">
@@ -618,7 +618,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 			{#if msgMac}<div class="msg ok">{msgMac}</div>{/if}
 
 			<Button variant="secondary" fullWidth on:click={guardarMac} disabled={busyMac}>
-				{busyMac ? 'Guardando…' : macTel.trim() ? '<Save size={16} /> Guardar MAC' : '<Save size={16} /> Desvincular teléfono'}
+				{#if busyMac}Guardando…{:else}<Save size={16} /> {macTel.trim() ? 'Guardar MAC' : 'Desvincular teléfono'}{/if}
 			</Button>
 		</Card>
 
@@ -644,7 +644,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		{/if}
 
 		<Button variant="primary" fullWidth on:click={guardar} disabled={busy}>
-			{busy ? 'Guardando…' : '<Save size={16} /> Guardar cambios'}
+			{#if busy}Guardando…{:else}<Save size={16} /> Guardar cambios{/if}
 		</Button>
 		{#if isSelf}
 			<p class="hint" style="margin-top: 0.75rem;">ℹ️ No puedes eliminar tu propia cuenta desde aquí.</p>

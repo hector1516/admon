@@ -1,0 +1,123 @@
+/* ECCSA · estándar visual de botones y encabezados de página.
+   El título e icono de la página viven en el banner superior (SyncHeader);
+   aquí se oculta el encabezado duplicado del contenido y se normalizan
+   tamaños, estilos y ubicación de los botones en Admon y Field. */
+
+:root {
+  --app-btn-h: 40px;
+  --app-btn-sm-h: 32px;
+  --app-btn-lg-h: 46px;
+}
+
+/* --- Botones: mismo tamaño, radio, tipografía y transición --- */
+.btn,
+.shell-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-family: inherit;
+  font-weight: 600;
+  line-height: 1.15;
+  cursor: pointer;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s, opacity 0.15s, background 0.15s, border-color 0.15s;
+}
+.btn {
+  min-height: var(--app-btn-h);
+  padding: 0.5rem 0.9rem;
+  font-size: 0.85rem;
+}
+.btn-sm,
+.shell-btn-sm {
+  min-height: var(--app-btn-sm-h);
+  padding: 0.35rem 0.7rem;
+  font-size: 0.78rem;
+}
+.btn-lg,
+.shell-btn-lg {
+  min-height: var(--app-btn-lg-h);
+  padding: 0.6rem 1.1rem;
+  font-size: 0.95rem;
+}
+.btn-block,
+.shell-btn-full { width: 100%; }
+.btn:active,
+.shell-btn:active { transform: scale(0.97); }
+.btn:disabled,
+.shell-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.btn-primary,
+.btn-success,
+.shell-btn-primary {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+.btn-primary:hover:not(:disabled),
+.btn-success:hover:not(:disabled),
+.shell-btn-primary:hover:not(:disabled) { background: var(--color-primary-light); }
+.btn-secondary,
+.shell-btn-secondary {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.btn-secondary:hover:not(:disabled),
+.shell-btn-secondary:hover:not(:disabled) { background: var(--color-surface-2); }
+.btn-danger,
+.shell-btn-danger {
+  background: var(--color-danger);
+  color: var(--color-white);
+}
+.btn-danger:hover:not(:disabled),
+.shell-btn-danger:hover:not(:disabled) { background: var(--color-danger-dark); }
+.btn-info {
+  background: var(--color-info);
+  color: var(--color-white);
+}
+.btn-outline {
+  background: transparent;
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+.btn-ghost,
+.shell-btn-ghost {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+.btn-ghost:hover:not(:disabled),
+.shell-btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--color-text);
+}
+
+/* --- Encabezados de página: el título/icono ya está en el banner --- */
+.page .header .brand-col,
+.page .header h1,
+.page .header .subtitle,
+.page .header .page-subtitle,
+.page .page-header .header-titles,
+.page .page-header h1,
+.page .page-header h2,
+.page .page-header .page-title,
+.page .page-header .page-subtitle {
+  display: none !important;
+}
+
+/* Si el encabezado conserva acciones, se alinean a la derecha como una
+   barra de acciones estándar; si sólo tenía el título, desaparece. */
+.page .header,
+.page .page-header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.page .header:not(:has(button, .btn, input, select, textarea)),
+.page .page-header:not(:has(button, .btn, input, select, textarea)) {
+  display: none !important;
+}

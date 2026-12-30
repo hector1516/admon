@@ -148,7 +148,7 @@ import Button from '$lib/components/Button.svelte';
 	{:else}
 		<div style="display: flex; gap: 0.5rem; padding: 0.5rem 1rem; flex-shrink: 0;">
 			<Button variant="secondary btn-block" on:click={sharePdf} disabled={sharing}>
-				{sharing ? '…' : '<Upload size={16} /> Compartir'}
+				{#if sharing}…{:else}<Upload size={16} /> Compartir{/if}
 			</Button>
 			<Button variant="primary btn-block" on:click={downloadPdfNative}><Download size={16} /> Descargar</Button>
 		</div>

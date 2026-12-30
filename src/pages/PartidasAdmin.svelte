@@ -338,7 +338,7 @@ import Card from '$lib/components/Card.svelte';
 					</div>
 				</div>
 				<Button variant="secondary" fullWidth onclick={onSugerirSat} disabled={satBusy || busy || !descripcion.trim()}>
-					{satBusy ? 'Consultando…' : '<Bot size={16} /> Sugerir artículo y SAT por descripción'}
+					{#if satBusy}Consultando…{:else}<Bot size={16} /> Sugerir artículo y SAT por descripción{/if}
 				</Button>
 				{#if satInfo}
 					<p class="hint" style="margin-top: 0.35rem;"><Receipt size={16} /> {satInfo}</p>
@@ -359,13 +359,13 @@ import Card from '$lib/components/Card.svelte';
 
 				{#if editando == null}
 					<Button variant="primary" fullWidth onclick={onGuardar} disabled={!formListo}>
-						{busy ? 'Guardando…' : '<Save size={16} /> Guardar partida'}
+						{#if busy}Guardando…{:else}<Save size={16} /> Guardar partida{/if}
 					</Button>
 				{:else}
 					<div class="grid-2" style="margin-bottom: 0.5rem;">
 						<Button variant="secondary" fullWidth onclick={limpiarForm}><X size={16} /> Cancelar</Button>
 						<Button variant="primary" fullWidth onclick={onGuardar} disabled={!formListo}>
-							{busy ? 'Guardando…' : '<Save size={16} /> Guardar cambios'}
+							{#if busy}Guardando…{:else}<Save size={16} /> Guardar cambios{/if}
 						</Button>
 					</div>
 					<HoldButton label="Eliminar partida" onConfirm={onEliminar} disabled={busy} size="md" block={true} />

@@ -7,7 +7,6 @@
 	import { api } from '$lib/api.js';
 	import { auth } from '$lib/stores/auth.js';
 	import { navigate } from '$lib/router.js';
-	import ActionsBar from '$lib/components/ActionsBar.svelte';
 
 	let { onSalir = null } = $props();
 
@@ -79,7 +78,6 @@
 
 			<h1 class="brand">Búsqueda Global</h1>
 		</div>
-		<ActionsBar onlogout={onSalir} />
 	</div>
 
 	<Card style="margin-bottom: 1rem; padding: 1rem;">

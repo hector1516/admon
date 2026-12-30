@@ -167,6 +167,8 @@ import EstatusServicios from './pages/EstatusServicios.svelte';
 			onsync={shellSync}
 			navItems={['/dashboard', '/legends', '/perfil']}
 			currentPath={$path}
+			appName="Admon"
+			appLogo="/admon_logo.png"
 			onconfig={() => navigate('/config')}
 			onlogout={handleLogout}
 			backFallback="/dashboard"

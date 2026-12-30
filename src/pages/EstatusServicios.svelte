@@ -4,7 +4,6 @@
 	import { api } from '$lib/api.js';
 	import { auth } from '$lib/stores/auth.js';
 	import { navigate } from '$lib/router.js';
-	import ActionsBar from '$lib/components/ActionsBar.svelte';
 import Button from '$lib/components/Button.svelte';
 import { Activity, Server, Globe, Cloud, Database, Mail, Shield, Wifi, HardDrive, RefreshCw, ArrowLeft, X, CheckCircle, AlertTriangle, XCircle, HelpCircle, Clock, TrendingUp } from 'lucide-svelte';
 
@@ -162,7 +161,6 @@ import { Activity, Server, Globe, Cloud, Database, Mail, Shield, Wifi, HardDrive
 
 			<h1 class="brand">Estatus de Servicios</h1>
 		</div>
-		<ActionsBar onlogout={onSalir} />
 	</div>
 
 	{#if error}

@@ -194,7 +194,7 @@ import { logClick } from '$lib/audit.js';
 			{/if}
 
 			<Button variant="primary btn-block" on:click={onGuardar} disabled={!listo}>
-				{busy ? 'Guardando…' : '<Save size={16} /> Guardar cambios'}
+				{#if busy}Guardando…{:else}<Save size={16} /> Guardar cambios{/if}
 			</Button>
 		</Card>
 	{/if}

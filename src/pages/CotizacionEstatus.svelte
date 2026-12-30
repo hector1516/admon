@@ -131,7 +131,7 @@ import Card from '$lib/components/Card.svelte';
 		{/if}
 
 		<Button variant="primary btn-block" style="margin-top: 0.75rem;" on:click={onGuardar} disabled={busy}>
-			{busy ? 'Guardando…' : '<Save size={16} /> Guardar estatus'}
+			{#if busy}Guardando…{:else}<Save size={16} /> Guardar estatus{/if}
 		</Button>
 		<p class="hint" style="margin-top: 0.5rem;">Actual: {COLOR_LABEL[h.color] || h.color}</p>
 	{/if}

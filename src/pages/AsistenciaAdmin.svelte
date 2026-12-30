@@ -167,7 +167,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		{/if}
 	</span>
 	<Button variant="secondary" size="sm" onclick={() => cargar()} disabled={loading}>
-		{loading ? 'Cargando…' : '<RefreshCw size={16} /> Actualizar'}
+		{#if loading}Cargando…{:else}<RefreshCw size={16} /> Actualizar{/if}
 	</Button>
 </div>
 

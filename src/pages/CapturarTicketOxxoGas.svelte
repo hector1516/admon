@@ -243,7 +243,7 @@ import Input from '$lib/components/Input.svelte';
 			<div class="folio-row">
 				<Input placeholder="Ej. 1234567890" bind:value={form.folio_ticket} />
 				<button class="btn btn-sm btn-info" onclick={extraerFolioConIA} disabled={ocrLoading || !fotoFile}>
-					{ocrLoading ? '<Clock size={16} />' : '<Brain size={16} />'} IA
+					{#if ocrLoading}<Clock size={16} />{:else}<Brain size={16} />{/if} IA
 				</button>
 			</div>
 		</div>
@@ -264,7 +264,7 @@ import Input from '$lib/components/Input.svelte';
 		</div>
 
 		<Button variant="primary" fullWidth onclick={guardar} disabled={loading}>
-			{loading ? 'Guardando...' : '<Save size={16} /> Guardar Ticket'}
+			{#if loading}Guardando...{:else}<Save size={16} /> Guardar Ticket{/if}
 		</Button>
 	</Card>
 </div>

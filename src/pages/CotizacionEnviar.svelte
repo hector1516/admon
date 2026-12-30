@@ -137,7 +137,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 			{/if}
 
 			<Button variant="primary btn-block" on:click={onEnviar} disabled={busy || !toEmail.trim()}>
-				{busy ? 'Enviando…' : '<Send size={16} /> Enviar correo'}
+				{#if busy}Enviando…{:else}<Send size={16} /> Enviar correo{/if}
 			</Button>
 		</Card>
 	{/if}

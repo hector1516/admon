@@ -548,7 +548,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		<Card>
 			<div class="grid-2" style="gap: 0.5rem;">
 				<Button variant="primary" onclick={descargarPDF} disabled={pdfLoading} style="flex: 1;">
-					{pdfLoading ? '<Clock size={16} /> Cargando…' : '<Download size={16} /> Descargar PDF'}
+					{#if pdfLoading}<Clock size={16} /> Cargando…{:else}<Download size={16} /> Descargar PDF{/if}
 				</Button>
 				<button class="btn btn-info" onclick={abrirPreview} disabled={pdfLoading} style="flex: 1;">
 					<Eye size={16} /> Previsualizar

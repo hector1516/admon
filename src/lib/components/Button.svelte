@@ -47,17 +47,17 @@
 		border-radius: 8px;
 		cursor: pointer;
 		transition: transform 0.1s, opacity 0.15s, background 0.15s;
-		min-height: 44px;
-		min-width: 44px;
+		min-height: 40px;
+		min-width: 36px;
 		-webkit-tap-highlight-color: transparent;
 	}
 	.shell-btn:active { transform: scale(0.97); }
 	.shell-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
 	/* Sizes */
-	.shell-btn-sm { font-size: 0.75rem; padding: 0.35rem 0.75rem; min-height: 36px; }
-	.shell-btn-md { font-size: 0.875rem; padding: 0.5rem 1rem; }
-	.shell-btn-lg { font-size: 1rem; padding: 0.65rem 1.25rem; min-height: 48px; }
+	.shell-btn-sm { font-size: 0.78rem; padding: 0.35rem 0.7rem; min-height: 32px; }
+	.shell-btn-md { font-size: 0.85rem; padding: 0.5rem 0.9rem; }
+	.shell-btn-lg { font-size: 0.95rem; padding: 0.6rem 1.1rem; min-height: 46px; }
 	.shell-btn-full { width: 100%; }
 
 	/* Variants */

@@ -359,10 +359,10 @@ avUsers = Array.isArray(res) ? res : (res.items || []);
 			{/if}
 
 			<Button variant="secondary btn-block" on:click={desactivarPush} disabled={pushBusy}>
-				{pushBusy ? 'Un momento...' : '<BellOff size={16} /> Apagar en este equipo'}
+				{#if pushBusy}Un momento...{:else}<BellOff size={16} /> Apagar en este equipo{/if}
 			</Button>
 			<button class="btn btn-block" on:click={probarPush} disabled={pushBusy}>
-				{pushBusy ? 'Un momento...' : '<FlaskConical size={16} /> Enviar prueba'}
+				{#if pushBusy}Un momento...{:else}<FlaskConical size={16} /> Enviar prueba{/if}
 			</button>
 		{:else}
 			<p class="hint">
@@ -392,7 +392,7 @@ avUsers = Array.isArray(res) ? res : (res.items || []);
 			{/if}
 
 			<Button variant="primary btn-block" on:click={activarPush} disabled={pushBusy}>
-				{pushBusy ? 'Un momento...' : '<Bell size={16} /> Activar notificaciones'}
+				{#if pushBusy}Un momento...{:else}<Bell size={16} /> Activar notificaciones{/if}
 			</Button>
 		{/if}
 	</Card>
@@ -424,7 +424,7 @@ avUsers = Array.isArray(res) ? res : (res.items || []);
 				<div class="msg ok">{avMsg}</div>
 			{/if}
 			<Button variant="primary btn-block" on:click={sendAviso} disabled={avBusy}>
-				{avBusy ? 'Enviando...' : '<Megaphone size={16} /> Enviar aviso'}
+				{#if avBusy}Enviando...{:else}<Megaphone size={16} /> Enviar aviso{/if}
 			</Button>
 		</Card>
 	{/if}
@@ -450,7 +450,7 @@ avUsers = Array.isArray(res) ? res : (res.items || []);
 				{/each}
 			{/if}
 			<Button variant="primary btn-block" style="margin-top:0.75rem" on:click={addKey} disabled={pkBusy}>
-				{pkBusy ? '...' : '<Plus size={16} /> Agregar este equipo'}
+				{#if pkBusy}...{:else}<Plus size={16} /> Agregar este equipo{/if}
 			</Button>
 		</Card>
 	{/if}
@@ -476,7 +476,7 @@ avUsers = Array.isArray(res) ? res : (res.items || []);
 			<div class="msg ok">{pwMsg}</div>
 		{/if}
 		<Button variant="primary btn-block" on:click={changePassword} disabled={pwBusy}>
-			{pwBusy ? 'Guardando...' : '<Save size={16} /> Guardar nueva contraseña'}
+			{#if pwBusy}Guardando...{:else}<Save size={16} /> Guardar nueva contraseña{/if}
 		</Button>
 	</Card>
 

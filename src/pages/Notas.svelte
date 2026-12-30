@@ -208,7 +208,7 @@ import Input from '$lib/components/Input.svelte';
 			</div>
 			<div class="editor-acciones">
 				<Button variant="primary" size="sm" onclick={guardar} disabled={guardando || !formTitulo.trim() || !formContenido.trim()}>
-					{guardando ? '<Clock size={16} /> Guardando…' : '<Save size={16} /> Guardar'}
+					{#if guardando}<Clock size={16} /> Guardando…{:else}<Save size={16} /> Guardar{/if}
 				</Button>
 				<Button variant="secondary" size="sm" onclick={cancelarEditor} disabled={guardando}>Cancelar</Button>
 			</div>

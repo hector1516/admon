@@ -10,7 +10,6 @@
 import { theme, toggleTheme } from '$lib/stores/theme.js';
 	import { navigate } from '$lib/router.js';
 	import { APP_VERSION, SHELL_VERSION } from '$lib/shell.js';
-	import ActionsBar from '$lib/components/ActionsBar.svelte';
 
 	let { onSalir = null } = $props();
 
@@ -185,7 +184,6 @@ import { theme, toggleTheme } from '$lib/stores/theme.js';
 				{$theme === 'dark' ? '☀️ Claro' : '🌙 Oscuro'}
 			</button>
 		</div>
-		<ActionsBar onlogout={cerrarSesion} />
 	</div>
 
 	{#if cargando}

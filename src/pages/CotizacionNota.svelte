@@ -98,7 +98,7 @@ import Card from '$lib/components/Card.svelte';
 			{/if}
 
 			<Button variant="primary btn-block" on:click={onGuardar} disabled={busy}>
-				{busy ? 'Guardando…' : '<Save size={16} /> Guardar nota'}
+				{#if busy}Guardando…{:else}<Save size={16} /> Guardar nota{/if}
 			</Button>
 		</Card>
 	{/if}

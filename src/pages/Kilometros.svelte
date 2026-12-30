@@ -276,7 +276,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 								</div>
 							{/if}
 							<div class="folio">{v.placas || 'SIN PLACAS'}</div>
-							<div class="fecha">{v.marca_modelo || '<Minus size={16} />'}</div>
+							<div class="fecha">{#if v.marca_modelo}{v.marca_modelo}{:else}<Minus size={16} />{/if}</div>
 
 							<div class="consumo">
 								{#if v.comparable}
@@ -295,7 +295,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 								{/if}
 								{#if v.consumo_ant > 0}
 									<span class="chip" class:subio={delta > 0} class:bajo={delta < 0}>
-										{delta > 0 ? '<ArrowUp size={16} />' : delta < 0 ? '<ArrowDown size={16} />' : '='} {fmtNum(Math.abs(delta))} vs. semana pasada
+										{#if delta > 0}<ArrowUp size={16} />{:else if delta < 0}<ArrowDown size={16} />{:else}={/if} {fmtNum(Math.abs(delta))} vs. semana pasada
 									</span>
 								{/if}
 								{#if v.requiere_servicio}
@@ -368,7 +368,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 				</div>
 			</div>
 			<Button variant="primary" fullWidth onclick={registrar} disabled={busy || !selVehiculo}>
-				{busy ? 'Guardando…' : '<Save size={16} /> Registrar kilómetros'}
+				{#if busy}Guardando…{:else}<Save size={16} /> Registrar kilómetros{/if}
 			</Button>
 			<p class="hint" style="margin: 0.6rem 0 0;">
 				Un registro por automóvil por día. Lo capturado aquí o en el HUB aparece en la pestaña de consumo.

@@ -1,7 +1,12 @@
-<!-- SyncHeader — skin: ingram (rediseñado, solo banner superior) -->
+<!-- SyncHeader — banner superior estándar de las apps -->
 <script>
   import { onMount } from 'svelte';
-  import { ArrowLeft } from 'lucide-svelte';
+  import {
+    ArrowLeft, Home, Settings, Car, ClipboardList, Fuel, Ticket, FileText,
+    Folder, Monitor, BookOpen, Trophy, Shield, Users, User, Contact, Package,
+    Activity, Clock, Bot, Search, Wrench, FilePen, Camera, Pencil, Link, Send,
+    Receipt, BarChart3, Flag, Scale, Bell, Image as ImageIcon, Eye
+  } from 'lucide-svelte';
   import ActionsBar from './ActionsBar.svelte';
 
   let {
@@ -13,6 +18,8 @@
     navItems = null,
     destacado = '/mi-asistencia',
     currentPath = '',
+    appName = 'App',
+    appLogo = '',
     onconfig = null,
     onlogout = null,
     ononline = null,
@@ -25,42 +32,72 @@
     return s.length > 1 ? s.replace(/\/+$/, '') : s;
   }
 
-  // --- Nombre del módulo actual ---
-  function getModuleName(p) {
-    if (!p && typeof window === 'undefined') return 'App';
-    const path = normalizarRuta(p || (typeof window !== 'undefined' ? window.location.pathname : '/'));
-    const NOMBRES = {
-      '/': 'Home', '/dashboard': 'Dashboard', '/cotizaciones': 'Cotizaciones',
-      '/cotizaciones/nueva': 'Nueva Cotización', '/clientes': 'Clientes',
-      '/admin': 'Administración', '/legends': 'ECCSA Legends',
-      '/estatus_servicios': 'Estatus de Servicios', '/kilometros': 'Kilómetros',
-      '/tickets_oxxogas': 'Tickets OxxoGas', '/ia': 'ECCSA IA',
-      '/panel': 'Dashboard', '/config': 'Configuración', '/perfil': 'Perfil',
-      '/busqueda': 'Búsqueda', '/notas': 'Notas', '/firmas': 'Firmas',
-      '/reglas': 'Reglas', '/redactar': 'Redactar', '/notificaciones': 'Notificaciones',
-      '/tickets': 'Tickets', '/vales': 'Vales', '/reportes': 'Reportes',
-      '/configuracion': 'Configuración', '/conocimiento': 'Conocimiento',
-      '/vm': 'VM', '/repositorio': 'Repositorio', '/remisiones': 'Remisiones',
-      '/guardias': 'Guardias', '/login': 'Login'
+  function getMeta(p) {
+    const path = normalizarRuta(p);
+    if (path === '/' || path === '/dashboard') {
+      return { title: appName, icon: null, home: true };
+    }
+    const fijas = {
+      '/configuracion': ['Configuración', Settings],
+      '/config': ['Configuración', Settings],
+      '/perfil': ['Perfil', User],
+      '/legends': ['ECCSA Legends', Trophy],
+      '/guardias': ['Mis Guardias', Shield],
+      '/kilometros': ['Registro Kilómetros', Car],
+      '/kilometros/registrar': ['Registrar Kilómetros', Car],
+      '/reportes': ['Reportes de Servicio', ClipboardList],
+      '/registro_reportes': ['Registro de Reportes', ClipboardList],
+      '/tickets': ['Tickets OxxoGas', Fuel],
+      '/tickets_oxxogas': ['Tickets de OxxoGas', Fuel],
+      '/tickets_oxxogas/capturar': ['Capturar Ticket OxxoGas', Fuel],
+      '/vales': ['Solicitar Vales QR', Ticket],
+      '/vales/nuevo': ['Nueva Solicitud de Vale', Ticket],
+      '/remisiones': ['Remisiones', FileText],
+      '/conocimiento': ['Base de Conocimientos', BookOpen],
+      '/repositorio': ['Repositorio Clientes', Folder],
+      '/vm': ['Máquinas Virtuales', Monitor],
+      '/admin': ['Administración', Settings],
+      '/admin/usuarios': ['Usuarios', Users],
+      '/usuarios': ['Usuarios', Users],
+      '/asistencia': ['Asistencia', Clock],
+      '/ia': ['ECCSA IA', Bot],
+      '/panel': ['Dashboard', BarChart3],
+      '/notas': ['Notas', FilePen],
+      '/busqueda': ['Búsqueda Global', Search],
+      '/bitacora': ['Bitácora de Actividad', FileText],
+      '/estatus_servicios': ['Estatus de Servicios', Activity],
+      '/cotizaciones_materiales': ['Cotizaciones Materiales', ClipboardList],
+      '/cotizaciones/nueva': ['Nueva Cotización', ClipboardList],
+      '/cotizaciones/comparar': ['Comparador de Cotizaciones', Scale],
+      '/clientes': ['Clientes', Contact],
+      '/automoviles': ['Automóviles', Car],
+      '/compras': ['Compras en Línea', Package],
+      '/compras_detalle': ['Compra', Package]
     };
-    if (NOMBRES[path]) return NOMBRES[path];
-    if (path.startsWith('/cotizaciones/')) return 'Detalle Cotización';
-    if (path.startsWith('/clientes/')) return 'Detalle Cliente';
-    if (path.startsWith('/tickets_oxxogas/')) return 'Detalle Ticket';
-    if (path.startsWith('/tickets/')) return 'Detalle Ticket';
-    if (path.startsWith('/kilometros/')) return 'Detalle Kilómetros';
-    if (path.startsWith('/reportes/')) return 'Detalle Reporte';
-    if (path.startsWith('/remisiones/')) return 'Detalle Remisión';
-    if (path.startsWith('/vales/')) return 'Vales';
-    if (path.startsWith('/cuenta/')) return 'Cuenta';
-    return 'App';
+    if (fijas[path]) return { title: fijas[path][0], icon: fijas[path][1], home: false };
+    const prefijos = [
+      ['/cotizaciones/', 'Cotización', ClipboardList],
+      ['/clientes/', 'Detalle de Cliente', Contact],
+      ['/usuarios/', 'Detalle de Usuario', User],
+      ['/reportes/', 'Reporte de Servicio', ClipboardList],
+      ['/registro_reportes/', 'Reporte de Servicio', ClipboardList],
+      ['/remisiones/', 'Remisión', FileText],
+      ['/kilometros/vehiculo/', 'Detalle de Vehículo', Car],
+      ['/tickets_oxxogas/', 'Ticket OxxoGas', Fuel],
+      ['/tickets/', 'Ticket OxxoGas', Fuel],
+      ['/vales/', 'Vale', Ticket],
+      ['/compras/', 'Compra', Package]
+    ];
+    for (const [pref, title, icon] of prefijos) {
+      if (path.startsWith(pref)) return { title, icon, home: false };
+    }
+    return { title: appName, icon: Home, home: false };
   }
 
   const rutaActual = $derived(normalizarRuta(currentPath || (typeof window !== 'undefined' ? window.location.pathname : '/')));
-  const nombreModulo = $derived(getModuleName(rutaActual));
+  const meta = $derived(getMeta(rutaActual));
   const mostrarAtras = $derived(!['/', '/dashboard', '/login'].includes(rutaActual));
 
-  let urlCopiada = $state(false);
   let navVisible = $state(true);
   let lastScrollY = 0;
   let ticking = false;
@@ -94,34 +131,16 @@
       window.location.assign(backFallback || '/');
     }
   }
-
-  async function copiarUrl() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      urlCopiada = true;
-      setTimeout(() => urlCopiada = false, 2000);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = window.location.href;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      urlCopiada = true;
-      setTimeout(() => urlCopiada = false, 2000);
-    }
-  }
-
 </script>
 
 <!-- Banner superior -->
 <header class="sync-header" class:hidden={!navVisible}>
-  <div class="sh-row sh-top">
+  <div class="sh-row sh-bar">
     <div class="sh-left">
       {#if mostrarAtras}
         <button
           type="button"
-          class="btn btn-sm btn-secondary sh-back"
+          class="btn btn-sm btn-secondary sh-icon-btn sh-back"
           onclick={irAtras}
           title="Volver"
           aria-label="Volver"
@@ -129,24 +148,25 @@
           <ArrowLeft size={16} />
         </button>
       {/if}
-      <span class="sh-modulo">{nombreModulo}</span>
+      <span class="sh-page-icon">
+        {#if meta.home}
+          <img class="sh-logo" src={appLogo} alt={appName} />
+        {:else}
+          <svelte:component this={meta.icon} size={20} />
+        {/if}
+      </span>
+      <span class="sh-title">{meta.title}</span>
       {#if usuario}
         <span class="sh-usuario">{usuario}</span>
       {/if}
     </div>
     <ActionsBar {onconfig} {onlogout} {ononline} />
   </div>
-  <div class="sh-row sh-url" onclick={copiarUrl} role="button" tabindex="0">
-    <span class="sh-url-text">{typeof window !== 'undefined' ? window.location.href : ''}</span>
-    {#if urlCopiada}
-      <span class="sh-copiado">Copiado!</span>
-    {/if}
-  </div>
 </header>
 
 <style>
   :global(:root) {
-    --banner-h: calc(4.05rem + env(safe-area-inset-top, 0px));
+    --banner-h: calc(3.5rem + env(safe-area-inset-top, 0px));
   }
   .sync-header {
     position: fixed;
@@ -155,8 +175,8 @@
     right: 0;
     z-index: var(--z-nav, 100);
     display: block;
-    padding: calc(0.4rem + env(safe-area-inset-top, 0px)) 0.75rem 0.4rem;
-    background: rgba(15, 23, 42, 0.85);
+    padding: calc(0.35rem + env(safe-area-inset-top, 0px)) 0.75rem 0.35rem;
+    background: rgba(15, 23, 42, 0.88);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -167,41 +187,54 @@
     transform: translateY(-100%);
   }
   .sh-row { display: flex; align-items: center; gap: 0.5rem; width: 100%; }
-  .sh-top { justify-content: space-between; gap: 0.5rem; min-height: 32px; }
+  .sh-bar { justify-content: space-between; min-height: 36px; }
   .sh-left { display: flex; align-items: center; gap: 0.45rem; min-width: 0; flex: 1; }
-  .sh-back { flex-shrink: 0; height: 32px; min-height: 32px; min-width: 32px; padding: 0.25rem 0.4rem; }
-  .sh-modulo {
+  .sh-icon-btn,
+  .sh-back {
+    flex-shrink: 0;
+    height: 32px;
+    min-height: 32px;
+    min-width: 32px;
+    padding: 0.25rem 0.45rem;
+  }
+  .sh-page-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    color: var(--color-primary);
+  }
+  .sh-logo { width: 28px; height: 28px; object-fit: contain; border-radius: 6px; }
+  .sh-title {
     font-size: var(--font-size-base);
     font-weight: 700;
     color: var(--color-text, var(--color-text-strong));
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .sh-usuario {
     font-size: var(--font-size-xs);
     color: var(--color-text-muted, var(--color-text-muted));
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
-  .sh-top :global(.shell-actions) {
+  .sh-bar :global(.shell-actions) {
     flex: 0 0 auto;
     gap: 0.35rem;
     flex-wrap: nowrap;
   }
-  .sh-top :global(.shell-actions .btn) {
+  .sh-bar :global(.shell-actions .btn) {
     height: 32px;
     min-height: 32px;
     padding: 0.25rem 0.5rem;
     font-size: 0.75rem;
   }
-  .sh-url { cursor: pointer; margin-top: 0.12rem; }
-  .sh-url-text {
-    font-size: var(--font-size-2xs); font-family: monospace;
-    color: var(--color-text-muted, var(--color-text-muted));
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    max-width: 100%;
-  }
-  .sh-copiado { font-size: var(--font-size-2xs); color: var(--color-primary, var(--color-primary)); font-weight: 600; }
-  @media (max-width: 520px) {
+  @media (max-width: 640px) {
     .sh-usuario { display: none; }
-    .sh-top :global(.shell-actions .btn) { padding: 0.25rem 0.45rem; }
+    .sh-bar :global(.shell-actions .btn) { padding: 0.25rem 0.45rem; }
   }
 </style>

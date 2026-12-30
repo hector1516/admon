@@ -152,7 +152,7 @@ import { ArrowLeft, Plus, Clock, Minus, Scale, ClipboardList } from 'lucide-svel
 				>
 					<div class="body">
 						<div class="folio-row">
-							<span class="folio">{c.folio != null ? folioFmt(c.folio) : '<AlertTriangle size={16} /> Sin folio'}</span>
+							<span class="folio">{#if c.folio != null}{folioFmt(c.folio)}{:else}<AlertTriangle size={16} /> Sin folio{/if}</span>
 							<span class="badge {estatusBadge(c.estatus)}" style="font-size: var(--font-size-2xs);">{mapEstatus(c.estatus)}</span>
 							{#if c.folio == null || !c.synced}
 								<span class="badge badge-warning" style="font-size: var(--font-size-2xs);"><Clock size={16} /> pendiente</span>
@@ -162,7 +162,7 @@ import { ArrowLeft, Plus, Clock, Minus, Scale, ClipboardList } from 'lucide-svel
 							{/if}
 						</div>
 						<div class="cliente">{c.cliente || c.id_cliente || 'N/A'}</div>
-						<div class="meta">{c.contacto || '<Minus size={16} />'} · {c.fecha || ''}</div>
+						<div class="meta">{#if c.contacto}{c.contacto}{:else}<Minus size={16} />{/if} · {c.fecha || ''}</div>
 						{#if c.descripcion}
 							<div class="desc">{c.descripcion}</div>
 						{/if}
