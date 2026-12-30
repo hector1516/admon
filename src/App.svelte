@@ -44,6 +44,9 @@ import Perfil from './pages/Perfil.svelte';
 import BusquedaGlobal from './pages/BusquedaGlobal.svelte';
 import Bitacora from './pages/Bitacora.svelte';
 import EstatusServicios from './pages/EstatusServicios.svelte';
+	import Compras from './pages/Compras.svelte';
+	import ComprasDetalle from './pages/ComprasDetalle.svelte';
+	import Guardias from './pages/Guardias.svelte';
 
 	let ready = $state(false);
 	let splashDone = $state(false);
@@ -262,6 +265,12 @@ import EstatusServicios from './pages/EstatusServicios.svelte';
 				<!-- Alias: abre el Dashboard con la pestaña Notas activa
 				     (bookmarks, prefetch y deep-links) -->
 				<Panel initialTab="notas" />
+			{:else if $path === '/compras'}
+				<Compras />
+			{:else if $path.startsWith('/compras/')}
+				<ComprasDetalle id={$path.split('/')[2]} />
+			{:else if $path === '/guardias'}
+				<Guardias />
 		{:else}
 			<Dashboard />
 		{/if}

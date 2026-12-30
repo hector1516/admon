@@ -71,7 +71,8 @@ import Input from '$lib/components/Input.svelte';
 
 	function fmtFecha(iso: string | null): string {
 		if (!iso) return '—';
-		const d = new Date(iso + 'T00:00:00');
+		const d = new Date(iso.includes('T') ? iso : iso.replace(' ', 'T'));
+		if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
 		return d.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
 	}
 
@@ -159,7 +160,7 @@ import Input from '$lib/components/Input.svelte';
 		<EmptyState
 			title="No hay compras registradas"
 			description="Los paquetes se sincronizan automáticamente desde los correos cada 5 minutos"
-			icon={Package}
+			icon="📦"
 		/>
 	{:else}
 		<div class="grid">

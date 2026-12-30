@@ -184,7 +184,7 @@ def api_list_usuarios(current_user: dict = Depends(get_current_user)):
     técnicos en el detalle/edición de reportes (la página pide /api/usuarios;
     antes no existía y el select quedaba siempre vacío). Mismo permiso que
     los reportes. El prefetch offline también lo cachea."""
-    _require_reporte(current_user)
+    _require_reporte(current_user) if not current_user.get("acceso_usuarios") else None
     try:
         conn = get_connection()
         cursor = conn.cursor()

@@ -69,13 +69,15 @@
 
 	function fmtFecha(iso: string | null): string {
 		if (!iso) return '—';
-		const d = new Date(iso + 'T00:00:00');
+		const d = new Date(iso.includes('T') ? iso : iso.replace(' ', 'T'));
+		if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
 		return d.toLocaleDateString('es-MX', { day: '2-digit', month: 'long', year: 'numeric' });
 	}
 
 	function fmtFechaCorta(iso: string | null): string {
 		if (!iso) return '—';
-		const d = new Date(iso + 'T00:00:00');
+		const d = new Date(iso.includes('T') ? iso : iso.replace(' ', 'T'));
+		if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
 		return d.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
 	}
 

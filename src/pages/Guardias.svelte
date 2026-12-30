@@ -28,7 +28,7 @@
 			let listaU = [];
 			if (u && u.usuarios) listaU = u.usuarios;
 			else if (Array.isArray(u)) listaU = u;
-			usuarios = listaU.filter(function(x) { return x.Activo !== false; });
+			usuarios = listaU.filter(function(x) { return x.Activo !== 0 && x.Activo !== false; });
 		} catch (e) { error = e?.message || 'Error al cargar guardias'; }
 		finally { cargando = false; }
 	}
@@ -80,7 +80,9 @@
 </script>
 
 <div class="page">
-	<h1><Shield size={20} /> Guardias de fin de semana</h1>
+	<div class="header">
+		<h1><Shield size={20} /> Guardias de fin de semana</h1>
+	</div>
 
 	{#if error}<p class="error">{error}</p>{/if}
 	{#if aviso}<p class="ok">{aviso}</p>{/if}
