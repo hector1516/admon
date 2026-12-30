@@ -82,8 +82,13 @@ def calcular_dia(
             "minutos_comida": 0,
         }
 
-    comida = max(int(comida_horario_min or 0), 60 if comida_reporte else 0)
-    total = max(0, round(servicio_min + traslado - comida))
+    bruto = servicio_min + traslado
+    # La comida del horario solo aplica en jornadas completas; en un día
+    # parcial (por ejemplo, una entrada reciente) restarla dejaría casi cero.
+    comida_horario = int(comida_horario_min or 0) if bruto >= 6 * 60 else 0
+    comida_reporte_min = 60 if comida_reporte else 0
+    comida = max(comida_horario, comida_reporte_min)
+    total = max(0, round(bruto - comida))
     return {
         "minutos": int(total),
         "minutos_servicio": int(round(servicio_min)),
