@@ -93,11 +93,19 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 
 	// Sólo quienes tienen entrada se pintan: una persona con la MAC vista en la
 	// red pero sin ENTRADA del día no tiene hora de llegada que mostrar.
-	const conRegistro = $derived((datos.personas || []).filter((p) => p.entrada));
+	// Se muestran TODOS los usuarios activos: los que ya llegaron, los que ya
+	// salieron y los que hoy no han tenido ningún registro de red.
+	const personas = $derived(datos.personas || []);
+	const sinRegistro = $derived(
+		datos.sin_registro != null ? datos.sin_registro : personas.filter((p) => p.sin_registro || !p.entrada).length
+	);
+	const totalUsuarios = $derived(
+		datos.total_usuarios != null ? datos.total_usuarios : personas.length
+	);
 
 	async function cargarAvatares() {
 		await Promise.all(
-			conRegistro
+			personas
 				.filter((p) => p.tiene_foto && !avatares[p.id_usuario])
 				.map(async (p) => {
 					try {
@@ -216,43 +224,46 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		<ErrorState message={error} onRetry={cargar} />
 	{:else if error}
 	<Card><p class="err">{error}</p></Card>
-{:else if datos.estado === 'sin_datos'}
-	<div class="empty">
-		Todavía no hay ningún registro de hoy.
-		<span class="vacio-sub">
-			Aquí aparece cada persona en cuanto su equipo o celular conocido se
-			conecta a la red de la oficina.
-		</span>
-	</div>
 {:else}
-	<!-- Métricas: cuántas se registraron hoy y cómo están ahora. -->
+	<!-- Métricas: todos los usuarios activos y cómo están ahora. -->
 	<div class="metricas" class:neutral={sinEstado}>
 		<div class="metrica">
-			<span class="rot">Registradas</span>
-			<span class="num">{dosDigitos(datos.total)}</span>
+			<span class="rot">Usuarios</span>
+			<span class="num">{dosDigitos(totalUsuarios)}</span>
 		</div>
 		<div class="metrica sitio">
-			<span class="rot">🟢 En sitio{sinEstado ? ' (¿?)' : ''}</span>
+			<span class="rot">En sitio{sinEstado ? ' (¿?)' : ''}</span>
 			<span class="num">{dosDigitos(datos.dentro)}</span>
 		</div>
 		<div class="metrica fuera">
-			<span class="rot">🔴 Fuera{sinEstado ? ' (¿?)' : ''}</span>
+			<span class="rot">Fuera{sinEstado ? ' (¿?)' : ''}</span>
 			<span class="num">{dosDigitos(datos.salieron)}</span>
+		</div>
+		<div class="metrica sin-registro">
+			<span class="rot">Sin registro</span>
+			<span class="num">{dosDigitos(sinRegistro)}</span>
 		</div>
 	</div>
 
-	{#if conRegistro.length === 0}
-		<div class="empty">
-			Todavía nadie ha registrado movimientos hoy.
-			<span class="vacio-sub">
-				Aquí aparece cada persona en cuanto su equipo o celular conocido se
-				conecta a la red de la oficina.
+	{#if datos.estado === 'sin_datos'}
+		<div class="alerta info">
+			<span class="alerta-ic"><AlertTriangle size={14} /></span>
+			<span>
+				El escáner no ha detectado movimientos hoy. Se listan todos los usuarios
+				activos; quienes no tengan registro aparecen como <b>sin registro</b>.
 			</span>
+		</div>
+	{/if}
+
+	{#if personas.length === 0}
+		<div class="empty">
+			No hay usuarios activos para mostrar.
 		</div>
 	{:else}
 		<div class="rejilla" class:neutral={sinEstado}>
-			{#each conRegistro as p (p.id_usuario)}
-				<article class="tarjeta" class:sitio={p.en_sitio} class:fuera={!p.en_sitio}>
+			{#each personas as p (p.id_usuario)}
+				{@const sinReg = p.sin_registro ?? !p.entrada}
+				<article class="tarjeta {sinReg ? 'sin-registro' : (p.en_sitio ? 'sitio' : 'fuera')}">
 					<div class="cabeza">
 						<div class="avatar">
 							{#if avatares[p.id_usuario]}
@@ -263,25 +274,37 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 						</div>
 						<div class="datos">
 							<div class="nombre">{p.nombre}</div>
-							<div class="mac">{p.macs?.length ? p.macs.join(' · ') : 'Sin MAC registrada'}</div>
-							{#if p.en_sitio && p.reingreso}
-								<!-- Salió y volvió: la salida no se muestra (ya no aplica), pero
-								     sí cuándo entró en la visita en la que sigue. -->
-								<div class="reingreso">↩️ volvió {hhmm(p.reingreso)}</div>
+							<div class="mac">
+								{#if p.macs?.length}
+									{p.macs.join(' · ')}
+								{:else}
+									Sin dispositivo asignado
+								{/if}
+							</div>
+							{#if !sinReg && p.en_sitio && p.reingreso}
+								<div class="reingreso">volvió {hhmm(p.reingreso)}</div>
 							{/if}
 						</div>
 					</div>
 
 					<div class="horas">
-						<div class="hora">
-							<span class="rot">Llegó</span>
-							<span class="hhmm llegada">{hhmm(p.entrada)}</span>
-						</div>
-						{#if !p.en_sitio && p.salida}
-							<div class="hora">
-								<span class="rot">Se fue</span>
-								<span class="hhmm ida">{hhmm(p.salida)}</span>
+						{#if sinReg}
+							<div class="hora vacia">
+								<span class="rot">
+									{p.sin_dispositivo ? 'Sin dispositivo de red' : 'Sin registro de red hoy'}
+								</span>
 							</div>
+						{:else}
+							<div class="hora">
+								<span class="rot">Llegó</span>
+								<span class="hhmm llegada">{hhmm(p.entrada)}</span>
+							</div>
+							{#if !p.en_sitio && p.salida}
+								<div class="hora">
+									<span class="rot">Se fue</span>
+									<span class="hhmm ida">{hhmm(p.salida)}</span>
+								</div>
+							{/if}
 						{/if}
 					</div>
 				</article>
@@ -300,6 +323,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	equipo o celular conocido se conecta), por lo que pueden variar algunos
 	minutos y no siempre detectan todas las entradas ni todas las salidas.
 	<b>Es información orientativa, no un registro oficial de asistencia.</b>
+	Los usuarios sin dispositivo de red asignado aparecen como <b>sin dispositivo</b>.
 </p>
 </BlurFade>
 
@@ -328,7 +352,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	   los estados de las tarjetas (verde = aquí, rojo = ya se fue). */
 	.metricas {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 0.75rem;
 		margin-bottom: 0.9rem;
 	}
@@ -358,6 +382,8 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	.metrica.sitio .num { color: var(--color-success-light); }
 	.metrica.fuera { border-color: rgba(248, 113, 113, 0.35); }
 	.metrica.fuera .num { color: var(--color-danger-light); }
+	.metrica.sin-registro { border-color: rgba(148, 163, 184, 0.3); }
+	.metrica.sin-registro .num { color: var(--color-text-muted); }
 
 	/* Rejilla que se acomoda al ancho en vez de calcularse para un TV de
 	   1920×1080: en celular cae a una columna y en escritorio a varias. */
@@ -384,6 +410,10 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	.tarjeta.fuera {
 		background: linear-gradient(100deg, rgba(239, 68, 68, 0.22) 0%, rgba(185, 28, 28, 0.07) 100%);
 		border: 1px solid rgba(248, 113, 113, 0.45);
+	}
+	.tarjeta.sin-registro {
+		background: rgba(148, 163, 184, 0.06);
+		border: 1px dashed rgba(148, 163, 184, 0.35);
 	}
 
 	/*
@@ -417,6 +447,11 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		font-size: 0.83rem;
 		line-height: 1.45;
 		color: #fcd34d;
+	}
+	.alerta.info {
+		background: rgba(59, 130, 246, 0.1);
+		border-color: rgba(59, 130, 246, 0.35);
+		color: var(--color-text-muted);
 	}
 	.alerta b { color: #fde68a; }
 	.alerta-ic { flex-shrink: 0; }
@@ -479,6 +514,11 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		line-height: 1;
 		font-variant-numeric: tabular-nums;
 	}
+	.hora.vacia {
+		border-style: dashed;
+		color: var(--color-text-muted);
+	}
+	.hora.vacia .rot { letter-spacing: 0.04em; color: var(--color-text-muted); }
 	.llegada { color: #86efac; }
 	.ida { color: #fca5a5; }
 
@@ -504,6 +544,12 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	@media (max-width: 520px) {
 		/* En celular las tres métricas en 3 columnas se aprietan demasiado. */
 		.metricas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+		.metrica { padding: 0.5rem 0.6rem; }
+		.metrica .num { font-size: var(--font-size-xl); }
+		.metrica .rot { font-size: 0.62rem; letter-spacing: 0.04em; }
+	}
+	@media (max-width: 720px) {
+		.metricas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
 		.metrica { padding: 0.5rem 0.6rem; }
 		.metrica .num { font-size: var(--font-size-xl); }
 		.metrica .rot { font-size: 0.62rem; letter-spacing: 0.04em; }

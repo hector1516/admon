@@ -33,7 +33,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	const TABS = [
 		{ id: 'asistencia', icon: '🕘', label: 'Asistencia', path: '/admin' },
 		{ id: 'usuarios', icon: '👥', label: 'Administración', path: '/admin/usuarios' },
-		{ id: 'guardias', icon: 'Guardias', label: 'Guardias', path: '/guardias' },
+		{ id: 'guardias', icon: '🛡️', label: 'Guardias', path: '/guardias' },
 	];
 
 	// initialTab lo pasa App.svelte según la ruta (/admin → asistencia,

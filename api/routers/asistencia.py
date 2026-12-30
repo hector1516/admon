@@ -91,7 +91,7 @@ def get_asistencia(current_user: dict = Depends(get_current_user)):
 
         cursor.execute(f"""
             SELECT
-                d.IdUsuario AS id_usuario,
+                u.Id AS id_usuario,
                 ISNULL(u.Nombre, '(sin usuario)') AS nombre,
                 -- Primera ENTRADA del día YA AJUSTADA, con tope al inicio del día
                 -- para que a las 00:02 no salga "23:58 de ayer".
@@ -106,24 +106,27 @@ def get_asistencia(current_user: dict = Depends(get_current_user)):
                 MIN(CASE WHEN p.TipoEvento = 'ENTRADA' THEN {EV} END) AS entrada_cruda,
                 MAX(CASE WHEN p.TipoEvento = 'ENTRADA' THEN {EV} END) AS ultima_entrada,
                 MAX(CASE WHEN p.TipoEvento = 'SALIDA'  THEN {EV} END) AS salida,
-                COUNT(*) AS eventos,
+                COUNT(p.Id) AS eventos,
                 CASE WHEN ult.ultimo_tipo = 'ENTRADA' THEN 1 ELSE 0 END AS en_sitio
-            FROM HUB_NetworkPresence p
-            JOIN HUB_NetworkDevices d ON d.Id = p.IdDispositivo
-            LEFT JOIN HUB_Users u ON u.Id = d.IdUsuario
+            FROM HUB_Users u
+            LEFT JOIN HUB_NetworkDevices d
+              ON d.IdUsuario = u.Id AND d.Activo = 1
+            LEFT JOIN HUB_NetworkPresence p
+              ON p.IdDispositivo = d.Id
+             AND {EV} >= CAST(CAST(GETDATE() AS date) AS datetime)
+             AND {EV} < DATEADD(day, 1, CAST(CAST(GETDATE() AS date) AS datetime))
             OUTER APPLY (
                 SELECT TOP 1 p2.TipoEvento AS ultimo_tipo
                 FROM HUB_NetworkPresence p2
                 JOIN HUB_NetworkDevices d2 ON d2.Id = p2.IdDispositivo
-                WHERE d2.IdUsuario = d.IdUsuario
+                WHERE d2.IdUsuario = u.Id AND d2.Activo = 1
                   AND {EV2} >= CAST(CAST(GETDATE() AS date) AS datetime)
+                  AND {EV2} < DATEADD(day, 1, CAST(CAST(GETDATE() AS date) AS datetime))
                 ORDER BY p2.Id DESC
             ) ult
-            WHERE {EV} >= CAST(CAST(GETDATE() AS date) AS datetime)
-              AND {EV} < DATEADD(day, 1, CAST(CAST(GETDATE() AS date) AS datetime))
-              AND d.IdUsuario IS NOT NULL
-            GROUP BY d.IdUsuario, u.Nombre, ult.ultimo_tipo
-            ORDER BY entrada
+            WHERE u.Activo = 1
+            GROUP BY u.Id, u.Nombre, ult.ultimo_tipo
+            ORDER BY u.Nombre
         """, (AJUSTE_ENTRADA_MIN, AJUSTE_ENTRADA_MIN))
         filas = cursor.fetchall()
 
@@ -139,8 +142,9 @@ def get_asistencia(current_user: dict = Depends(get_current_user)):
             SELECT IdUsuario, MACAddress
             FROM HUB_NetworkDevices
             WHERE IdUsuario IS NOT NULL
+              AND Activo = 1
               AND LTRIM(RTRIM(ISNULL(MACAddress, ''))) <> ''
-            ORDER BY Activo DESC, Id DESC
+            ORDER BY Id DESC
         """)
         macs_por_usuario = {}
         for r in cursor_mac.fetchall() or []:
@@ -155,12 +159,16 @@ def get_asistencia(current_user: dict = Depends(get_current_user)):
 
         personas = []
         for f in filas:
+            uid = int(f["id_usuario"])
+            eventos = int(f.get("eventos") or 0)
+            sin_registro = eventos == 0
+            macs = macs_por_usuario.get(uid, [])
             entrada_cruda = f.get("entrada_cruda")
             ultima_entrada = f.get("ultima_entrada")
             ultima_salida = f.get("salida")
             # OJO: las comparaciones van ANTES de convertir a texto. Al revés
             # revienta con "'>' not supported between datetime and str".
-            en_sitio = bool(f.get("en_sitio"))
+            en_sitio = bool(f.get("en_sitio")) and not sin_registro
 
             # Si sigue dentro, la hora de SALIDA es la de una visita anterior y no la
             # de hoy: mostrarla junto a "en la oficina" se contradice ("se fue 17:36"
@@ -172,28 +180,45 @@ def get_asistencia(current_user: dict = Depends(get_current_user)):
                     reingreso = _txt(ultima_entrada)
                 salida_txt = ""
             else:
-                salida_txt = _txt(ultima_salida)
+                salida_txt = _txt(ultima_salida) if not sin_registro else ""
 
             # Caso límite: si al restar los 4 minutos la entrada queda DESPUÉS de la
             # salida se vería "llegó 08:05 / se fue 08:02", que es imposible y hace
             # dudar de toda la pantalla. Se queda la hora cruda (sin ajustar).
             entrada_mostrar = f.get("entrada")
-            if not en_sitio and ultima_salida and entrada_mostrar and entrada_mostrar > ultima_salida:
+            if not sin_registro and not en_sitio and ultima_salida and entrada_mostrar and entrada_mostrar > ultima_salida:
                 entrada_mostrar = entrada_cruda
 
             personas.append({
-                "id_usuario": int(f["id_usuario"]),
+                "id_usuario": uid,
                 "nombre": f.get("nombre") or "(sin usuario)",
-                "entrada": _txt(entrada_mostrar),
+                "entrada": "" if sin_registro else _txt(entrada_mostrar),
                 "salida": salida_txt,
                 "reingreso": reingreso,
-                "eventos": int(f.get("eventos") or 0),
+                "eventos": eventos,
                 "en_sitio": en_sitio,
-                "tiene_foto": int(f["id_usuario"]) in con_foto,
-                "macs": macs_por_usuario.get(int(f["id_usuario"]), []),
-                "mac": (macs_por_usuario.get(int(f["id_usuario"])) or [""])[0],
+                "sin_registro": sin_registro,
+                "sin_dispositivo": len(macs) == 0,
+                "tiene_foto": uid in con_foto,
+                "macs": macs,
+                "mac": (macs or [""])[0],
             })
 
+        # Primero quien está en sitio, luego quien ya salió, después quien no
+        # tuvo registro hoy y al final quien no tiene dispositivo asignado.
+        def _orden(p):
+            if p["en_sitio"]:
+                grupo = 0
+            elif not p["sin_registro"]:
+                grupo = 1
+            elif p["sin_dispositivo"]:
+                grupo = 3
+            else:
+                grupo = 2
+            return (grupo, str(p.get("nombre") or "").casefold())
+
+        personas.sort(key=_orden)
+        registrados = sum(1 for p in personas if not p["sin_registro"])
         dentro = sum(1 for p in personas if p["en_sitio"])
 
         # ── Qué tan frescos son los datos ─────────────────────────────────────
@@ -271,9 +296,11 @@ def get_asistencia(current_user: dict = Depends(get_current_user)):
 
         return {
             "personas": personas,
-            "total": len(personas),
+            "total": registrados,
+            "total_usuarios": len(personas),
             "dentro": dentro,
-            "salieron": len(personas) - dentro,
+            "salieron": registrados - dentro,
+            "sin_registro": len(personas) - registrados,
             # Hora del servidor SQL, no la del contenedor (van horas de
             # diferencia y en pantalla se leía "Actualizado 15:12" a las 09:12
             # de la mañana).
