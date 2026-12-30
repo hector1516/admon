@@ -30,6 +30,6 @@
 		gap: 0.5rem;
 	}
 	.shell-empty-icon { font-size: 2.5rem; opacity: 0.6; }
-	.shell-empty-titulo { font-size: 1rem; font-weight: 600; color: var(--color-text, #e2e8f0); margin: 0; }
-	.shell-empty-desc { font-size: 0.8rem; color: var(--color-text-muted, #94a3b8); margin: 0; max-width: 300px; }
+	.shell-empty-titulo { font-size: 1rem; font-weight: 600; color: var(--color-text); margin: 0; }
+	.shell-empty-desc { font-size: 0.8rem; color: var(--color-text-muted); margin: 0; max-width: 300px; }
 </style>

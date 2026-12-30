@@ -46,6 +46,6 @@
 <style>
   .btn { padding: 0.5rem 1rem; border-radius: 8px; font-weight: 500; cursor: pointer; transition: opacity 0.2s; }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .btn-primary { background: var(--color-primary); color: #fff; border: none; }
+  .btn-primary { background: var(--color-primary); color: var(--color-white); border: none; }
   .btn-primary:hover:not(:disabled) { opacity: 0.9; }
 </style>

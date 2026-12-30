@@ -44,7 +44,7 @@
 		background: none;
 		border: none;
 		border-bottom: 2px solid transparent;
-		color: var(--color-text-muted, #94a3b8);
+		color: var(--color-text-muted);
 		font-size: 0.8rem;
 		font-weight: 500;
 		cursor: pointer;
@@ -52,10 +52,10 @@
 		min-height: 44px;
 		transition: color 0.15s, border-color 0.15s;
 	}
-	.shell-tab:hover { color: var(--color-text, #e2e8f0); }
+	.shell-tab:hover { color: var(--color-text); }
 	.shell-tab-active {
-		color: var(--color-primary, #ff6b00);
-		border-bottom-color: var(--color-primary, #ff6b00);
+		color: var(--color-primary);
+		border-bottom-color: var(--color-primary);
 	}
 	.shell-tab-icon { font-size: 1rem; }
 </style>

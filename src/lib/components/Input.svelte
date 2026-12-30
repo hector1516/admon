@@ -51,21 +51,21 @@
 
 <style>
 	.shell-input-group { display: flex; flex-direction: column; gap: 0.3rem; }
-	.shell-input-label { font-size: 0.8rem; font-weight: 500; color: var(--color-text-muted, #94a3b8); }
-	.shell-input-req { color: var(--color-danger, #ef4444); margin-left: 0.2rem; }
+	.shell-input-label { font-size: 0.8rem; font-weight: 500; color: var(--color-text-muted); }
+	.shell-input-req { color: var(--color-danger); margin-left: 0.2rem; }
 	.shell-input {
 		width: 100%;
 		padding: 0.5rem 0.75rem;
-		background: var(--color-surface, #1e293b);
+		background: var(--color-surface);
 		border: 1px solid rgba(255,255,255,0.1);
 		border-radius: 8px;
-		color: var(--color-text, #e2e8f0);
+		color: var(--color-text);
 		font-size: 0.875rem;
 		min-height: 44px;
 		transition: border-color 0.15s;
 	}
-	.shell-input:focus { outline: none; border-color: var(--color-primary, #ff6b00); }
+	.shell-input:focus { outline: none; border-color: var(--color-primary); }
 	.shell-input:disabled { opacity: 0.5; }
-	.shell-input-error { border-color: var(--color-danger, #ef4444); }
-	.shell-input-error-msg { font-size: 0.75rem; color: var(--color-danger, #ef4444); }
+	.shell-input-error { border-color: var(--color-danger); }
+	.shell-input-error-msg { font-size: 0.75rem; color: var(--color-danger); }
 </style>

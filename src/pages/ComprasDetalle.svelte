@@ -317,8 +317,8 @@
 	.timeline-item { display: flex; gap: 0.75rem; position: relative; }
 	.timeline-item:not(:last-child)::before { content: ''; position: absolute; left: 10px; top: 28px; bottom: -0.75rem; width: 2px; background: rgba(255,255,255,0.07); }
 	.dot { width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; border: 3px solid var(--color-surface); box-shadow: 0 0 0 2px var(--color-border); }
-	.dot-pedido { background: #3B82F6; }
-	.dot-enviado { background: #F59E0B; }
+	.dot-pedido { background: var(--color-info); }
+	.dot-enviado { background: var(--color-warning); }
 	.dot-reparto { background: #8B5CF6; }
 	.dot-entregado { background: #10B981; }
 	.content { flex: 1; }
@@ -333,8 +333,8 @@
 	}
 	.status-entregado { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); color: #10B981; }
 	.status-reparto { background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.2); color: #8B5CF6; }
-	.status-enviado { background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); color: #F59E0B; }
-	.status-pedido { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2); color: #3B82F6; }
+	.status-enviado { background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); color: var(--color-warning); }
+	.status-pedido { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2); color: var(--color-info); }
 
 	.card-summary { background: var(--color-surface); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 1rem; }
 	.card-summary h3 { font-size: var(--font-size-sm); margin: 0 0 0.75rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px; }

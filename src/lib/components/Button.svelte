@@ -62,32 +62,32 @@
 
 	/* Variants */
 	.shell-btn-primary {
-		background: var(--color-primary, #ff6b00);
-		color: #fff;
+		background: var(--color-primary);
+		color: var(--color-white);
 	}
 	.shell-btn-primary:hover { background: var(--color-primary-light, #ff8c33); }
 	.shell-btn-secondary {
-		background: var(--color-surface, #1e293b);
-		color: var(--color-text, #e2e8f0);
+		background: var(--color-surface);
+		color: var(--color-text);
 		border-color: rgba(255,255,255,0.1);
 	}
 	.shell-btn-secondary:hover { background: rgba(255,255,255,0.05); }
 	.shell-btn-danger {
-		background: var(--color-danger, #ef4444);
-		color: #fff;
+		background: var(--color-danger);
+		color: var(--color-white);
 	}
 	.shell-btn-danger:hover { background: #dc2626; }
 	.shell-btn-ghost {
 		background: transparent;
-		color: var(--color-text-muted, #94a3b8);
+		color: var(--color-text-muted);
 	}
-	.shell-btn-ghost:hover { background: rgba(255,255,255,0.05); color: var(--color-text, #e2e8f0); }
+	.shell-btn-ghost:hover { background: rgba(255,255,255,0.05); color: var(--color-text); }
 
 	/* Spinner */
 	.shell-btn-spinner {
 		width: 16px; height: 16px;
 		border: 2px solid rgba(255,255,255,0.3);
-		border-top-color: #fff;
+		border-top-color: var(--color-white);
 		border-radius: 50%;
 		animation: spin 0.6s linear infinite;
 	}

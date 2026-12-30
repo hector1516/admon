@@ -52,9 +52,9 @@
 		from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
 		to { opacity: 1; transform: translateX(-50%) translateY(0); }
 	}
-	.shell-toast-success { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3); color: #4ade80; }
-	.shell-toast-error { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: #f87171; }
-	.shell-toast-warning { background: rgba(251,191,36,0.15); border: 1px solid rgba(251,191,36,0.3); color: #fbbf24; }
+	.shell-toast-success { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3); color: var(--color-success-light); }
+	.shell-toast-error { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: var(--color-danger-light); }
+	.shell-toast-warning { background: rgba(251,191,36,0.15); border: 1px solid rgba(251,191,36,0.3); color: var(--color-warning-light); }
 	.shell-toast-info { background: rgba(96,165,250,0.15); border: 1px solid rgba(96,165,250,0.3); color: #60a5fa; }
 	.shell-toast-close {
 		background: none; border: none; color: inherit; opacity: 0.6;
