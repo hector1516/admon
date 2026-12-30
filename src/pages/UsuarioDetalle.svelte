@@ -643,9 +643,9 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 			<div class="msg ok">{msg}</div>
 		{/if}
 
-		<Button variant="primary" fullWidth onclick={guardar} disabled={busy}>
+		<button type="button" class="shell-btn shell-btn-primary shell-btn-md shell-btn-full" onclick={guardar} disabled={busy}>
 			{#if busy}Guardando…{:else}<Save size={16} /> Guardar cambios{/if}
-		</Button>
+		</button>
 		{#if isSelf}
 			<p class="hint" style="margin-top: 0.75rem;">ℹ️ No puedes eliminar tu propia cuenta desde aquí.</p>
 		{:else}
