@@ -17,7 +17,7 @@ def _latido_scan(conn):
     """
     try:
         cur = conn.cursor(as_dict=True)
-        cur.execute("SELECT MAX(FechaScan) AS ultimo FROM HUB_NetworkScanResults")
+        cur.execute("SELECT MAX(FechaScan) AS ultimo FROM HUB_NetworkScanResults WHERE Procesado = 1")
         row = cur.fetchone()
         cur.close()
         if row and row.get("ultimo"):
