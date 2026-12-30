@@ -83,9 +83,7 @@
 <div class="page">
 	<div class="header">
 		<div class="brand-col" style="display: flex; align-items: center; gap: 0.5rem;">
-			<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver">
-				Volver
-			</Button>
+
 			<h1 class="brand">Bitácora de Actividad</h1>
 		</div>
 		<ActionsBar onlogout={onSalir} />

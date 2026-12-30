@@ -132,7 +132,7 @@ import Button from '$lib/components/Button.svelte';
 <BlurFade>
 <div class="page" style="padding: 0; display: flex; flex-direction: column; height: 100dvh;">
 	<div class="header" style="flex-shrink: 0; padding: 0.5rem 1rem 0;">
-		<Button variant="secondary" size="sm" on:click={() => navigate(`/cotizaciones/${clave}`)} title="Volver"><ArrowLeft size={16} /></Button>
+
 		<h1><FileText size={20} /> {folio ? folioFmt(folio) : 'PDF'}</h1>
 	</div>
 

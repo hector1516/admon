@@ -199,7 +199,7 @@ import Input from '$lib/components/Input.svelte';
 <BlurFade>
 <div class="page">
 	<div class="header">
-		<Button variant="secondary" size="sm" onclick={() => navigate('/clientes')} title="Volver"><ArrowLeft size={16} /></Button>
+
 		<h1><Contact size={20} /> {idCliente}</h1>
 	</div>
 

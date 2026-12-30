@@ -139,6 +139,11 @@ import EstatusServicios from './pages/EstatusServicios.svelte';
 		return fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
 	}
 
+	function handleLogout() {
+		auth.logout();
+		navigate('/login', { replace: true });
+	}
+
 </script>
 
 {#if !splashDone}
@@ -161,6 +166,10 @@ import EstatusServicios from './pages/EstatusServicios.svelte';
 			fetcher={shellFetch}
 			onsync={shellSync}
 			navItems={['/dashboard', '/legends', '/perfil']}
+			currentPath={$path}
+			onconfig={() => navigate('/config')}
+			onlogout={handleLogout}
+			backFallback="/dashboard"
 		/>
 	{/if}
 

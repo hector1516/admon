@@ -52,9 +52,6 @@
 
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" onclick={() => navigate('/admin')}>
-			<ChevronLeft size={16} /> Volver
-		</button>
 		<h1><Calendar size={20} /> Asistencia semanal (WiFi)</h1>
 	</div>
 

@@ -197,7 +197,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 <BlurFade>
 <div class="page">
 	<div class="header">
-		<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
+
 		<h1><Route size={20} />Kilómetros</h1>
 		<div style="flex:1"></div>
 		<span class="count">{consumo ? consumo.vehiculos.length : 0} vehículos</span>

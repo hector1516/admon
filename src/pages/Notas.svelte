@@ -157,7 +157,7 @@ import Input from '$lib/components/Input.svelte';
 <div class:page={!embebido}>
 	{#if !embebido}
 		<div class="header">
-			<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
+
 			<h1><FilePen size={20} /> Notas</h1>
 			<div style="flex:1"></div>
 			<Button variant="primary" size="sm" onclick={abrirNueva}><Plus size={16} /> Nueva nota</Button>

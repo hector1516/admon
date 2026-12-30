@@ -103,7 +103,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 <BlurFade>
 <div class="preview-page">
 	<header class="preview-header">
-		<Button variant="ghost" onclick={volver} title="Volver"><ArrowLeft size={16} /></Button>
+
 		<h1><Eye size={20} />Previsualizar: {reporte.Folio}</h1>
 		<div style="display: flex; gap: 0.5rem;">
 			<Button variant="secondary" onclick={descargar} disabled={!pdfBlob}><Download size={16} /> Descargar</Button>

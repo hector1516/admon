@@ -2,7 +2,6 @@
 	import { onMount } from 'svelte';
 	import { navigate } from '$lib/router.js';
 	import { auth } from '$lib/stores/auth.js';
-	import ActionsBar from '$lib/components/ActionsBar.svelte';
 import BlurFade from '$lib/components/BlurFade.svelte';
 import GlitchButton from '$lib/components/GlitchButton.svelte';
 	import { Bot, ChartBar, Package, ClipboardList, Wrench, Contact, Fuel, Route, Trophy, Car, Activity, Clock } from 'lucide-svelte';
@@ -41,11 +40,6 @@ import GlitchButton from '$lib/components/GlitchButton.svelte';
 		navigate(mod.path);
 	}
 
-	function handleLogout() {
-		auth.logout();
-		navigate('/login', { replace: true });
-	}
-
 	onMount(async () => {
 		if (!auth.isLoggedIn()) {
 			navigate('/login', { replace: true });
@@ -66,13 +60,6 @@ import GlitchButton from '$lib/components/GlitchButton.svelte';
 		<div class="brand-col">
 			<h1 class="brand"><img class="brand-logo" src="/admon_logo.png" alt="Admon" loading="lazy" /> Admon</h1>
 		</div>
-		<!-- Barra de acciones del shell (⚙️ config · 🚪 salir). Admon no pasa
-		     onnotif/ononline: no tiene cola de avisos ni usuarios en línea.
-		     El componente los oculta si el manejador no está. -->
-		<ActionsBar
-			onconfig={() => navigate('/config')}
-			onlogout={handleLogout}
-		/>
 	</div>
 	</BlurFade>
 

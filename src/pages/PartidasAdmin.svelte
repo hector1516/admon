@@ -218,7 +218,7 @@ import Card from '$lib/components/Card.svelte';
 <BlurFade>
 <div class="page">
 	<div class="header">
-		<Button variant="secondary" size="sm" onclick={() => navigate(`/cotizaciones/${clave}`)} title="Volver"><ArrowLeft size={16} /></Button>
+
 		<h1><ClipboardList size={20} /> Partidas {h ? folioFmt(h.folio ?? h.idLocal) : ''}</h1>
 	</div>
 

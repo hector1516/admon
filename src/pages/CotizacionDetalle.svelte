@@ -288,7 +288,7 @@ import { header, partidas, borrar, clonar, remisiones, remisionCrear, remisionBo
 
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" on:click={() => navigate('/cotizaciones_materiales')} title="Volver">Volver</button>
+
 		<h1>Detalle</h1>
 		{#if pendiente}
 			<span class="badge badge-warning">pendiente</span>

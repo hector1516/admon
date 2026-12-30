@@ -159,9 +159,7 @@ import { Activity, Server, Globe, Cloud, Database, Mail, Shield, Wifi, HardDrive
 <div class="page">
 	<div class="header">
 		<div class="brand-col" style="display: flex; align-items: center; gap: 0.5rem;">
-			<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver">
-				<ArrowLeft size={16} /> Volver
-			</Button>
+
 			<h1 class="brand">Estatus de Servicios</h1>
 		</div>
 		<ActionsBar onlogout={onSalir} />

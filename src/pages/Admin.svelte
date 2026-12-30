@@ -67,7 +67,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 <BlurFade>
 <div class="page">
 	<div class="header">
-		<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
+
 		<h1><Settings size={20} />Administración</h1>
 	</div>
 

@@ -71,7 +71,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 <BlurFade>
 <div class="page">
 	<div class="header">
-		<Button variant="secondary" size="sm" onclick={() => navigate('/kilometros')} title="Volver al módulo"><ArrowLeft size={16} /></Button>
+
 		<h1><CircleDot size={20} /> {d ? d.vehiculo.placas || 'SIN PLACAS' : 'Detalle del vehículo'}</h1>
 		<div style="flex:1"></div>
 		{#if d}<span class="count">{d.vehiculo.marca_modelo || '—'}</span>{/if}

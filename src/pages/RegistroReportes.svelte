@@ -297,7 +297,7 @@ lista = Array.isArray(res) ? res : (res.items || []);
 <BlurFade>
 <div class="page">
 	<div class="header">
-		<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
+
 		<h1><ClipboardList size={20} /> Registro de Reportes</h1>
 		<p class="subtitle">Visualización global de reportes de servicio técnico de todos los ingenieros.</p>
 		<div style="flex:1"></div>

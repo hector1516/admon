@@ -179,9 +179,7 @@ import { theme, toggleTheme } from '$lib/stores/theme.js';
 <div class="page">
 	<div class="header">
 		<div class="brand-col" style="display: flex; align-items: center; gap: 0.5rem;">
-			<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver">
-				Volver
-			</Button>
+
 			<h1 class="brand">Perfil</h1>
 			<button class="theme-toggle" onclick={toggleTheme}>
 				{$theme === 'dark' ? '☀️ Claro' : '🌙 Oscuro'}

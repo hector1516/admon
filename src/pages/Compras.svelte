@@ -141,7 +141,7 @@ import Input from '$lib/components/Input.svelte';
 <BlurFade>
 <div class="page">
 	<div class="header">
-		<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
+
 		<h1><Package size={24} /> Compras en Línea</h1>
 		<div style="flex:1"></div>
 		<span class="badge badge-primary" style="font-size: var(--font-size-xs);">{comprasFiltradas().length} paquetes</span>

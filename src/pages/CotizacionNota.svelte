@@ -69,7 +69,7 @@ import Card from '$lib/components/Card.svelte';
 <BlurFade>
 <div class="page">
 	<div class="header">
-		<Button variant="secondary" size="sm" on:click={() => navigate(`/cotizaciones/${clave}`)} title="Volver"><ArrowLeft size={16} /></Button>
+
 		<h1><FilePen size={20} /> Nota interna {folio != null ? folioFmt(folio) : ''}</h1>
 	</div>
 

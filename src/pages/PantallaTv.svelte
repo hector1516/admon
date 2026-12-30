@@ -337,7 +337,7 @@ import Input from '$lib/components/Input.svelte';
 						{#if h.activo}
 							<span class="chip chip-ok">en pantalla</span>
 						{:else}
-							<button class="btn-icon" onclick={() => restaurar(h.id)} title="Volver a ponerla"><Recycle size={16} /></button>
+
 							<HoldButton label="Eliminar" onConfirm={() => borrarImagen(h.id)} size="sm" />
 						{/if}
 					</div>

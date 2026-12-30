@@ -109,7 +109,7 @@ import { Phone, ArrowLeft, Plus, Timer, Wrench } from 'lucide-svelte';
 <BlurFade>
 <div class="page">
 	<div class="header">
-		<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
+
 		<h1><Wrench size={20} /> Reportes de Servicio</h1>
 		<div style="flex:1"></div>
 		<Button variant="primary" size="sm" onclick={nuevo} title="Nuevo reporte"><Plus size={16} /> Nuevo</Button>

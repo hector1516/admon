@@ -60,9 +60,7 @@
 <BlurFade>
 <div class="page">
 	<div class="header">
-		<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} aria-label="Volver">
-			<ArrowLeft size={16} />
-		</Button>
+
 		<h1><Clock size={20} /> Asistencia</h1>
 	</div>
 

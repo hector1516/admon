@@ -130,7 +130,7 @@
 <BlurFade>
 <div class="page">
 	<div class="header">
-		<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /> Volver</Button>
+
 		<h1><Fuel size={20} /> Tickets de OxxoGas</h1>
 		<div style="flex:1"></div>
 		<Button variant="primary" size="sm" onclick={() => navigate('/tickets_oxxogas/capturar')} title="Capturar ticket manualmente"><Plus size={16} /> Capturar</Button>

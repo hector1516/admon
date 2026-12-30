@@ -108,7 +108,7 @@
 <BlurFade>
 <div class="page">
 	<div class="header">
-		<Button variant="secondary" size="sm" onclick={() => navigate('/compras')} title="Volver"><ArrowLeft size={16} /></Button>
+
 		<div class="header-info">
 			<h1>📦 Compra #{id}</h1>
 			{#if compra}

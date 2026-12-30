@@ -241,7 +241,7 @@ function formatearFecha(fecha) {
 <div class="chat-page">
 	<!-- Header del chat (estilo app de mensajería) -->
 	<header class="chat-header">
-		<button class="btn-icon" on:click={() => navigate('/')} title="Volver"><ArrowLeft size={16} /></button>
+
 		<div class="chat-title">
 			<div class="chat-avatar wobnimo-avatar" bind:this={mascotContainer}>
 			<span class="mascot-fallback">🤖</span>

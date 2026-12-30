@@ -123,7 +123,7 @@ import { logClick } from '$lib/audit.js';
 
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" on:click={() => navigate(`/cotizaciones/${clave}`)} title="Volver"><ArrowLeft size={16} /></button>
+
 		<h1><Pencil size={20} />Modificar {folio != null ? folioFmt(folio) : ''}</h1>
 	</div>
 

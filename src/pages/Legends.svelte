@@ -391,7 +391,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	{:else}
 		<!-- HEADER -->
 		<div class="legends-header" style="animation: slide-up 0.5s ease-out">
-			<button class="back-btn" onclick={() => goto('/')}><ArrowLeft size={16} /></button>
+
 			<h1 class="title-epic">ECCSA LEGENDS</h1>
 			<div></div>
 		</div>

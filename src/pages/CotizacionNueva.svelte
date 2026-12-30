@@ -97,7 +97,7 @@
 <BlurFade>
 <div class="page">
 	<div class="header">
-		<Button variant="secondary" size="sm" on:click={() => navigate('/cotizaciones_materiales')} title="Volver"><ArrowLeft size={16} /></Button>
+
 		<h1><Plus size={20} /> Nueva cotización</h1>
 	</div>
 

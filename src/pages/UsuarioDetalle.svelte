@@ -418,7 +418,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 <BlurFade>
 <div class="page">
 	<div class="header">
-		<Button variant="secondary" size="sm" on:click={() => navigate('/usuarios')} title="Volver"><ArrowLeft size={16} /></Button>
+
 		<h1><Pencil size={20} />{nombre || 'Usuario'}</h1>
 	</div>
 

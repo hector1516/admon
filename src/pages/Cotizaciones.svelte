@@ -103,7 +103,7 @@ import { ArrowLeft, Plus, Clock, Minus, Scale, ClipboardList } from 'lucide-svel
 <BlurFade>
 <div class="page">
 	<div class="header">
-		<Button variant="secondary" size="sm" on:click={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
+
 		<h1><ClipboardList size={20} /> Cotizaciones</h1>
 		<div style="flex:1"></div>
 		<Button variant="secondary" size="sm" on:click={() => navigate('/cotizaciones/comparar')} title="Comparar cotizaciones"><Scale size={16} /></Button>

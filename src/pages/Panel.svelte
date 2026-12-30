@@ -47,7 +47,7 @@ import Button from '$lib/components/Button.svelte';
 <BlurFade>
 <div class="page">
 	<div class="header">
-		<Button variant="secondary" size="sm" onclick={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
+
 		<h1><ChartBar size={20} /> Dashboard</h1>
 	</div>
 

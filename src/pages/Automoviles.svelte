@@ -207,7 +207,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 <div class="page">
 	<div class="header">
 		<div class="brand-col">
-			<Button variant="secondary" size="sm" on:click={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
+
 			<h1><Car size={20} /> Automóviles</h1>
 		</div>
 		<div style="flex:1"></div>

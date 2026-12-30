@@ -99,7 +99,7 @@ usuarios = Array.isArray(res) ? res : (res.items || []);
 <div class:page={!embebido}>
 	{#if !embebido}
 		<div class="header">
-			<Button variant="secondary" size="sm" on:click={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></Button>
+
 			<h1><Users size={20} /> Administrador de usuarios</h1>
 		</div>
 	{:else}

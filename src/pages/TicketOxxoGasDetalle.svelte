@@ -217,7 +217,7 @@ import Button from '$lib/components/Button.svelte';
 <BlurFade>
 <div class="page">
 	<div class="header">
-		<Button variant="secondary" size="sm" onclick={() => navigate('/tickets_oxxogas')} title="Volver al listado"><ArrowLeft size={16} /> Volver</Button>
+
 		<h1><Ticket size={20} /> Ticket {t ? `#${t.folio}` : ''}</h1>
 		<div style="flex:1"></div>
 		{#if t}

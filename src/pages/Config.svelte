@@ -309,7 +309,7 @@ avUsers = Array.isArray(res) ? res : (res.items || []);
 
 <div class="page">
 	<div class="header">
-		<button class="btn btn-sm btn-secondary" on:click={() => navigate('/dashboard')} title="Volver"><ArrowLeft size={16} /></button>
+
 		<h1><Settings size={20} />Configuración</h1>
 	</div>
 
