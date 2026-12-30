@@ -49,6 +49,12 @@
 		return `${d.getDate()} ${MESES[d.getMonth()]}`;
 	}
 
+	function formatHoras(valor) {
+		const h = Number(valor || 0);
+		if (!Number.isFinite(h) || h <= 0) return '0 h';
+		return `${h.toFixed(2).replace(/\.?0+$/, '')} h`;
+	}
+
 	function rangoSemana() {
 		if (!datos?.semana || !datos?.semana_fin) return semana;
 		return `${diaCorto(datos.semana)} – ${diaCorto(datos.semana_fin)}`;
@@ -230,6 +236,7 @@
 							</th>
 						{/each}
 						<th class="col-total">Días</th>
+						<th class="col-horas">Horas</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -251,6 +258,7 @@
 									class="col-dia celda-dia"
 									class:con-registro={conRegistro}
 									class:en-sitio={d.estado === 'EN_SITIO'}
+									class:solo-reporte={!conRegistro && (d.horas || 0) > 0}
 									class:hoy={d.fecha === datos.hoy}
 								>
 									{#if conRegistro}
@@ -262,21 +270,26 @@
 										{:else}
 											<span class="hora-salida sin-salida">Sin salida</span>
 										{/if}
+									{:else if (d.horas || 0) > 0}
+										<span class="hora-entrada">Reporte</span>
+										<span class="hora-salida">{formatHoras(d.horas)}</span>
 									{:else}
 										<span class="vacio">—</span>
 									{/if}
 								</td>
 							{/each}
 							<td class="col-total">{u.dias_con_registro}/7</td>
+							<td class="col-horas">{formatHoras(u.horas_totales)}</td>
 						</tr>
 					{/each}
 				</tbody>
 			</table>
 		</div>
 		<p class="nota-semana">
-			La asistencia se arma con los eventos de entrada y salida que detecta el
-			escáner de la red de la oficina. <b>—</b> significa que ese día no hubo
-			registro. Los usuarios sin dispositivo asignado no pueden detectarse.
+			Las horas salen de la red de la oficina más los reportes de servicio firmados,
+			considerando traslados y descontando una comida por día cuando aplica.
+			<b>Reporte</b> marca un día con horas solo por reportes. <b>—</b> significa
+			que ese día no hubo registro.
 		</p>
 	{/if}
 
@@ -437,6 +450,7 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
+	.celda-dia.solo-reporte { background: rgba(255, 107, 0, 0.09); }
 	.col-dia { min-width: 74px; }
 	.col-dia.hoy { background: rgba(255, 107, 0, 0.08); }
 	.dia-nombre, .dia-fecha { display: block; }
@@ -466,6 +480,14 @@
 		font-weight: 700;
 		color: var(--color-text-muted);
 		font-variant-numeric: tabular-nums;
+	}
+	.col-horas {
+		width: 68px;
+		min-width: 68px;
+		font-weight: 700;
+		color: var(--color-text-strong);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
 	}
 	.nota-semana {
 		margin: 0;
@@ -600,5 +622,6 @@
 		.col-usuario { width: 150px; min-width: 150px; max-width: 150px; }
 		.tabla-semana th, .tabla-semana td { padding: 0.5rem 0.4rem; }
 		.col-dia { min-width: 66px; }
+		.col-horas { width: 60px; min-width: 60px; }
 	}
 </style>

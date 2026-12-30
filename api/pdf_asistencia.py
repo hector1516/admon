@@ -77,6 +77,15 @@ def _fecha_ddmmyyyy(valor):
     return d.strftime("%d/%m/%Y")
 
 
+def _fmt_horas(valor):
+    try:
+        horas = float(valor or 0)
+    except (TypeError, ValueError):
+        horas = 0.0
+    texto = f"{horas:.2f}".rstrip("0").rstrip(".")
+    return f"{texto or '0'} h"
+
+
 def _logo_path():
     here = os.path.dirname(os.path.abspath(__file__))
     for candidato in (
@@ -356,10 +365,7 @@ def build_asistencia_semanal_pdf(data):
     dias_semana = data.get("dias") or []
     total_usuarios = int(data.get("total_usuarios") or len(usuarios))
     con_registro = int(data.get("con_registro") or 0)
-    total_eventos = sum(
-        int(d.get("eventos") or 0)
-        for u in usuarios for d in (u.get("dias") or [])
-    )
+    horas_equipo = sum(float(u.get("horas_totales") or 0) for u in usuarios)
 
     iso = None
     try:
@@ -387,7 +393,7 @@ def build_asistencia_semanal_pdf(data):
         ("Usuarios activos", total_usuarios),
         ("Con registro", con_registro),
         ("Sin registro", max(0, total_usuarios - con_registro)),
-        ("Eventos de red", total_eventos),
+        ("Horas totales", _fmt_horas(horas_equipo)),
     ], st))
     story.append(Spacer(1, 10))
 
@@ -408,6 +414,7 @@ def build_asistencia_semanal_pdf(data):
             st["th"],
         ))
     encabezado.append(Paragraph("Días", st["th"]))
+    encabezado.append(Paragraph("Horas", st["th"]))
 
     filas = [encabezado]
     estilos_filas = []
@@ -438,13 +445,20 @@ def build_asistencia_semanal_pdf(data):
                     f"<font size='6.6' color='{segundo_color}'>{_esc(segunda)}</font>"
                 )
                 estilos_filas.append(("BACKGROUND", (col_idx, idx), (col_idx, idx), C_GREEN_BG))
+            elif float(d.get("horas") or 0) > 0:
+                celda_html = (
+                    f"<b>Reporte</b><br/>"
+                    f"<font size='6.6' color='#9A3412'>{_esc(_fmt_horas(d.get('horas')))}</font>"
+                )
+                estilos_filas.append(("BACKGROUND", (col_idx, idx), (col_idx, idx), C_ORANGE_SOFT))
             else:
                 celda_html = "<font color='#94A3B8'>—</font>"
             fila.append(Paragraph(celda_html, st["cell"]))
         fila.append(Paragraph(f"<b>{u.get('dias_con_registro', 0)}/7</b>", st["cell"]))
+        fila.append(Paragraph(f"<b>{_esc(_fmt_horas(u.get('horas_totales')))}</b>", st["cell"]))
         filas.append(fila)
 
-    anchos = [126] + [54] * 7 + [52]
+    anchos = [118] + [48] * 7 + [42] + [60]
     tabla = Table(filas, colWidths=anchos, repeatRows=1)
     tabla.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), C_DARK),
@@ -461,10 +475,10 @@ def build_asistencia_semanal_pdf(data):
     story.append(tabla)
     story.append(Spacer(1, 9))
     story.append(Paragraph(
-        "<b>Nota:</b> la asistencia se arma con los eventos de entrada y salida que detecta "
-        "el escáner de la red de la oficina. Una raya (—) significa que ese día no hubo "
-        "registro. Los usuarios sin dispositivo asignado no pueden detectarse. Esta "
-        "información es orientativa y no sustituye un registro oficial de asistencia.",
+        "<b>Nota:</b> las horas salen de la presencia detectada por la red de la oficina "
+        "más los reportes de servicio firmados, considerando sus traslados y descontando "
+        "una comida por día cuando aplica. Una raya (—) significa que ese día no hubo "
+        "registro. Esta información es orientativa y no sustituye un registro oficial de asistencia.",
         st["note"],
     ))
     story.append(Spacer(1, 5))
@@ -491,9 +505,14 @@ def build_asistencia_mensual_pdf(data):
     fin = data.get("hasta") or ""
     mes_nombre = data.get("mes_nombre") or ""
 
-    con_registro = sum(1 for d in dias if int(d.get("eventos") or 0) > 0)
+    con_registro = sum(
+        1 for d in dias
+        if int(d.get("eventos") or 0) > 0 or float(d.get("horas") or 0) > 0
+    )
     sin_registro = max(0, len(dias) - con_registro)
-    total_eventos = sum(int(d.get("eventos") or 0) for d in dias)
+    horas_totales = data.get("horas_totales")
+    if horas_totales is None:
+        horas_totales = sum(float(d.get("horas") or 0) for d in dias)
 
     buffer = io.BytesIO()
     doc = _doc(buffer, f"Asistencia mensual · {nombre} · {mes_nombre}")
@@ -539,7 +558,7 @@ def build_asistencia_mensual_pdf(data):
     story.append(_metricas([
         ("Días con registro", con_registro),
         ("Días sin registro", sin_registro),
-        ("Eventos de red", total_eventos),
+        ("Horas totales", _fmt_horas(horas_totales)),
         ("Días del periodo", len(dias)),
     ], st))
     story.append(Spacer(1, 10))
@@ -551,7 +570,7 @@ def build_asistencia_mensual_pdf(data):
         Paragraph("Fecha", st["th_left"]),
         Paragraph("Entrada", st["th"]),
         Paragraph("Salida", st["th"]),
-        Paragraph("Eventos", st["th"]),
+        Paragraph("Horas", st["th"]),
         Paragraph("Estado", st["th"]),
     ]
     filas = [encabezado]
@@ -567,6 +586,7 @@ def build_asistencia_mensual_pdf(data):
         except Exception:
             fecha_html = f"<b>{_esc(fecha_txt)}</b>"
         eventos = int(d.get("eventos") or 0)
+        horas_txt = _fmt_horas(d.get("horas"))
         if eventos:
             entrada = d.get("entrada") or "—"
             salida = d.get("salida") or "—"
@@ -577,6 +597,11 @@ def build_asistencia_mensual_pdf(data):
             else:
                 estado_txt = "Con registro"
                 estado_color = "#15803D"
+        elif float(d.get("horas") or 0) > 0:
+            entrada = "—"
+            salida = "—"
+            estado_txt = "Solo reporte"
+            estado_color = "#C2410C"
         else:
             entrada = "—"
             salida = "—"
@@ -586,11 +611,11 @@ def build_asistencia_mensual_pdf(data):
             Paragraph(fecha_html, st["cell_left"]),
             Paragraph(_esc(entrada), st["cell"]),
             Paragraph(_esc(salida), st["cell"]),
-            Paragraph(str(eventos), st["cell"]),
+            Paragraph(_esc(horas_txt), st["cell"]),
             Paragraph(f"<font color='{estado_color}'><b>{_esc(estado_txt)}</b></font>", st["cell"]),
         ])
 
-    tabla = Table(filas, colWidths=[116, 82, 82, 62, CONTENT_W - 342], repeatRows=1)
+    tabla = Table(filas, colWidths=[110, 78, 78, 64, CONTENT_W - 330], repeatRows=1)
     tabla.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), C_DARK),
         ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
@@ -605,8 +630,9 @@ def build_asistencia_mensual_pdf(data):
     story.append(tabla)
     story.append(Spacer(1, 9))
     story.append(Paragraph(
-        "<b>Nota:</b> la asistencia se arma con los eventos de entrada y salida que detecta "
-        "el escáner de la red de la oficina. La información es orientativa y no sustituye "
+        "<b>Nota:</b> las horas salen de la presencia detectada por la red de la oficina "
+        "más los reportes de servicio firmados, considerando sus traslados y descontando "
+        "una comida por día cuando aplica. La información es orientativa y no sustituye "
         "un registro oficial de asistencia.",
         st["note"],
     ))
