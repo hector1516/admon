@@ -20,6 +20,7 @@
 	import BlurFade from '$lib/components/BlurFade.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import { RefreshCw, AlertTriangle } from 'lucide-svelte';
+	import AsistenciaSemanal from './AsistenciaSemanal.svelte';
 
 	import { onMount, onDestroy } from 'svelte';
 	import { auth } from '$lib/stores/auth.js';
@@ -35,6 +36,7 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	let datos = $state({ personas: [], total: 0, dentro: 0, salieron: 0, actualizado: '',
 		estado: 'sin_datos', ciclo_scan: '', minutos_sin_scan: 0,
 		ultimo_evento: '', minutos_sin_movimiento: 0, marcha: null });
+	let vista = $state('semana');
 	let loading = $state(true);
 	let error = $state('');
 	// 📷 Avatar por usuario: {id → blob URL}. Igual que en la lista de
@@ -163,6 +165,18 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 </script>
 
 <BlurFade>
+<nav class="tabs vista-tabs" aria-label="Vista de asistencia">
+	<button type="button" class="tab" class:active={vista === 'semana'} onclick={() => (vista = 'semana')}>
+		Semana
+	</button>
+	<button type="button" class="tab" class:active={vista === 'hoy'} onclick={() => (vista = 'hoy')}>
+		Hoy
+	</button>
+</nav>
+
+{#if vista === 'semana'}
+	<AsistenciaSemanal />
+{:else}
 <!-- Barra: refresco a la mano + de cuándo son los datos que se ven. -->
 <div class="embed-bar">
 	<span class="actualizado">
@@ -325,10 +339,14 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 	<b>Es información orientativa, no un registro oficial de asistencia.</b>
 	Los usuarios sin dispositivo de red asignado aparecen como <b>sin dispositivo</b>.
 </p>
+{/if}
+
 </BlurFade>
 
 
 <style>
+	.vista-tabs { max-width: 420px; }
+
 	/* Todo el estilo va local al componente: `src/styles/app.css` es del shell
 	   canónico y el CI valida que no se toque a mano. */
 
