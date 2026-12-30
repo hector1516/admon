@@ -307,7 +307,7 @@ avUsers = Array.isArray(res) ? res : (res.items || []);
 	}
 </script>
 
-<div class="page">
+<div class="page page-cards">
 	<div class="header">
 
 		<h1><Settings size={20} />Configuración</h1>

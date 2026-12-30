@@ -121,3 +121,108 @@
 .page .page-header:not(:has(button, .btn, input, select, textarea)) {
   display: none !important;
 }
+
+/* --- Organización estándar de controles por módulo --- */
+/* Botones de acción secundarios (Sincronizar, etc.) alineados a la derecha. */
+.page .actions-top {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+/* Pestañas de módulo: mismo tamaño y ancho completo en todas las apps. */
+.page .tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.5rem;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+.page .tab {
+  width: 100%;
+  min-height: 40px;
+  padding: 0.5rem 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.page .tab:hover { border-color: var(--color-primary); }
+.page .tab.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+/* Tarjetas del módulo en columnas cuando hay pantalla ancha. */
+@media (min-width: 900px) {
+  .page-cards {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+  .page-cards > * { margin: 0 !important; }
+
+  .page .form-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+    row-gap: 1rem;
+    align-items: start;
+  }
+  .page .form-card > .form-title,
+  .page .form-card > .alert,
+  .page .form-card > .field-row,
+  .page .form-card > .btn,
+  .page .form-card > .shell-btn,
+  .page .form-card > .ia-status,
+  .page .form-card > .foto-preview { grid-column: 1 / -1; }
+  .page .form-card > .field { margin-bottom: 0; }
+
+  .page .hist-card {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 0.75rem;
+    align-items: start;
+  }
+  .page .hist-card .ticket-item { margin-bottom: 0; }
+  .page .hist-card > :not(.ticket-item) { grid-column: 1 / -1; }
+
+  .page-form-grid > :is(.shell-card, .card) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+    row-gap: 0.85rem;
+    align-items: start;
+  }
+  .page-form-grid > :is(.shell-card, .card) > .field { margin-bottom: 0; }
+  .page-form-grid > :is(.shell-card, .card) > .field:has(textarea),
+  .page-form-grid > :is(.shell-card, .card) > .repetir-ultimo,
+  .page-form-grid > :is(.shell-card, .card) > .repetir-nota,
+  .page-form-grid > :is(.shell-card, .card) > .help,
+  .page-form-grid > :is(.shell-card, .card) > .info,
+  .page-form-grid > :is(.shell-card, .card) > .aviso-tiempo,
+  .page-form-grid > :is(.shell-card, .card) > .blocker,
+  .page-form-grid > :is(.shell-card, .card) > .msg,
+  .page-form-grid > :is(.shell-card, .card) > .grid-2,
+  .page-form-grid > :is(.shell-card, .card) > .btn,
+  .page-form-grid > :is(.shell-card, .card) > .shell-btn,
+  .page-form-grid > :is(.shell-card, .card) > .btn-block { grid-column: 1 / -1; }
+}
+
+/* Los botones de los módulos mantienen el mismo tamaño de tarjeta. */
+.module-grid .module-card { height: 100%; }
