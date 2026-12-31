@@ -44,25 +44,6 @@ def listar_compras(estado: Optional[str] = None, plataforma: Optional[str] = Non
         conn.close()
 
 
-@router.get("/api/compras/{compra_id}")
-def obtener_compra(compra_id: int, current_user: dict = Depends(get_current_user)):
-    """Obtiene una compra por ID."""
-    conn = get_connection()
-    try:
-        cur = conn.cursor(as_dict=True)
-        cur.execute("SELECT * FROM HUB_Compras WHERE Id = %s AND Activo = 1", (compra_id,))
-        row = cur.fetchone()
-        if not row:
-            raise HTTPException(status_code=404, detail="Compra no encontrada")
-        r = dict(row)
-        for k in ("FechaPedido", "FechaEnviado", "FechaEnReparto", "FechaEntregado", "FechaCreacion"):
-            if r.get(k) is not None:
-                r[k] = str(r[k])
-        return r
-    finally:
-        conn.close()
-
-
 @router.get("/api/compras/resumen")
 def resumen_compras(current_user: dict = Depends(get_current_user)):
     """KPIs de compras."""
@@ -93,3 +74,22 @@ def resumen_compras(current_user: dict = Depends(get_current_user)):
 def sync_compras(current_user: dict = Depends(get_current_user)):
     """Fuerza sync manual (el worker lo hace automáticamente cada 5 min)."""
     return {"ok": True, "mensaje": "Sync programado. La TV lo toma en su próxima vuelta."}
+
+
+@router.get("/api/compras/{compra_id:int}")
+def obtener_compra(compra_id: int, current_user: dict = Depends(get_current_user)):
+    """Obtiene una compra por ID."""
+    conn = get_connection()
+    try:
+        cur = conn.cursor(as_dict=True)
+        cur.execute("SELECT * FROM HUB_Compras WHERE Id = %s AND Activo = 1", (compra_id,))
+        row = cur.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Compra no encontrada")
+        r = dict(row)
+        for k in ("FechaPedido", "FechaEnviado", "FechaEnReparto", "FechaEntregado", "FechaCreacion"):
+            if r.get(k) is not None:
+                r[k] = str(r[k])
+        return r
+    finally:
+        conn.close()
