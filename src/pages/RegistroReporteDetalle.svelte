@@ -60,31 +60,25 @@ import ErrorState from '$lib/components/ErrorState.svelte';
 		error = '';
 		try {
 			// Detalle con caché offline (red primero, fallback a caché local)
-			reporte = await api.get(`/reportes/${idReporte}`);
+			const withTimeout = (p, ms) => Promise.race([
+				p,
+				new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))
+			]);
+			reporte = await withTimeout(api.get(`/reportes/${idReporte}`), 8000);
 
-			// Fotos: si no hay red ni caché quedan vacías (se cachean la
-			// primera vez que se abre el detalle con conexión)
-			try {
-				reporte._fotos = (await api.get(`/reportes/${idReporte}/fotos`)) || [];
-			} catch {
-				reporte._fotos = [];
-			}
-
-			// Técnicos adicionales del reporte
-			try {
-				const tecnicos = (await api.get(`/reportes/${idReporte}/tecnicos`)) || [];
-				reporte._tecnicos_adicionales = tecnicos.filter(t => t !== reporte.Tecnico);
-			} catch {
-				reporte._tecnicos_adicionales = [];
-			}
-
-			// Catálogo de técnicos para el select de edición
-			try {
-				const usuarios = (await api.get('/usuarios')) || [];
-				tecnicosHub = usuarios.filter(u => u.Activo === 1).map(u => u.Nombre);
-			} catch {
-				tecnicosHub = [];
-			}
+			// Fotos, técnicos adicionales y catálogo de usuarios en paralelo:
+			// antes eran 3 awaits secuenciales, así que si uno colgaba (red o
+			// IndexedDB) la pantalla se quedaba en "Cargando..." para siempre.
+			const [fotosRes, tecnicosRes, usuariosRes] = await Promise.allSettled([
+				withTimeout(api.get(`/reportes/${idReporte}/fotos`), 8000),
+				withTimeout(api.get(`/reportes/${idReporte}/tecnicos`), 8000),
+				withTimeout(api.get('/usuarios'), 8000),
+			]);
+			reporte._fotos = (fotosRes.status === 'fulfilled' && Array.isArray(fotosRes.value)) ? fotosRes.value : [];
+			const tecnicos = (tecnicosRes.status === 'fulfilled' && Array.isArray(tecnicosRes.value)) ? tecnicosRes.value : [];
+			reporte._tecnicos_adicionales = tecnicos.filter(t => t !== reporte.Tecnico);
+			const usuarios = (usuariosRes.status === 'fulfilled' && Array.isArray(usuariosRes.value)) ? usuariosRes.value : [];
+			tecnicosHub = usuarios.filter(u => u.Activo === 1).map(u => u.Nombre);
 		} catch (e) {
 			error = e.message === 'Sesión expirada' ? e.message : `Error: ${e.message}`;
 		} finally {
