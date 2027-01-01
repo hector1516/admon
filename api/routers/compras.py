@@ -1,5 +1,5 @@
 """api/routers/compras.py — endpoints de Compras en Línea (seguimiento de paquetes)."""
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Query
 from api import main as _m
 from fastapi.security import OAuth2PasswordBearer
 from pydantic import BaseModel
@@ -15,31 +15,53 @@ def get_connection():
 def get_current_user(token: str = Depends(oauth2_scheme)):
     return _m.get_current_user(token)
 
+COLS = ("Id, Plataforma, Descripcion, FechaPedido, FechaEnviado, FechaEnReparto, "
+        "FechaEntregado, FechaEstimada, Estado, IdCorreoPedido, IdCorreoEnviado, "
+        "IdCorreoEnReparto, IdCorreoEntregado, Activo, FechaCreacion")
+
+FECHAS = ("FechaPedido", "FechaEnviado", "FechaEnReparto", "FechaEntregado",
+          "FechaEstimada", "FechaCreacion")
+
+def _convertir_fechas(row):
+    r = dict(row)
+    for k in FECHAS:
+        if r.get(k) is not None:
+            r[k] = str(r[k])
+    return r
+
 
 @router.get("/api/compras")
 def listar_compras(estado: Optional[str] = None, plataforma: Optional[str] = None,
+                   busqueda: Optional[str] = None,
+                   limit: int = Query(50, ge=1, le=200),
+                   offset: int = Query(0, ge=0),
                    current_user: dict = Depends(get_current_user)):
-    """Lista compras con filtros opcionales."""
+    """Lista compras con filtros opcionales y paginación."""
     conn = get_connection()
     try:
         cur = conn.cursor(as_dict=True)
-        query = "SELECT * FROM HUB_Compras WHERE Activo = 1"
+        where = ["Activo = 1"]
         params = []
         if estado:
-            query += " AND Estado = %s"
+            where.append("Estado = %s")
             params.append(estado)
         if plataforma:
-            query += " AND Plataforma = %s"
+            where.append("Plataforma = %s")
             params.append(plataforma)
-        query += " ORDER BY FechaPedido DESC"
-        cur.execute(query, tuple(params))
-        rows = [dict(r) for r in cur.fetchall()]
-        # Convert dates to strings
-        for r in rows:
-            for k in ("FechaPedido", "FechaEnviado", "FechaEnReparto", "FechaEntregado", "FechaCreacion"):
-                if r.get(k) is not None:
-                    r[k] = str(r[k])
-        return {"compras": rows, "total": len(rows)}
+        if busqueda:
+            where.append("Descripcion LIKE %s")
+            params.append(f"%{busqueda}%")
+        w = " AND ".join(where)
+
+        cur.execute(
+            f"SELECT {COLS} FROM HUB_Compras WHERE {w} "
+            "ORDER BY FechaPedido DESC OFFSET %s ROWS FETCH NEXT %s ROWS ONLY",
+            tuple(params + [offset, limit]))
+        rows = [_convertir_fechas(r) for r in cur.fetchall()]
+
+        cur.execute(f"SELECT COUNT(*) AS total FROM HUB_Compras WHERE {w}", tuple(params))
+        total = (cur.fetchone() or {}).get("total", 0) or 0
+        return {"compras": rows, "total": total, "limit": limit, "offset": offset}
     finally:
         conn.close()
 
@@ -51,20 +73,20 @@ def resumen_compras(current_user: dict = Depends(get_current_user)):
     try:
         cur = conn.cursor(as_dict=True)
         cur.execute("""
-            SELECT COUNT(*) as total,
-                SUM(CASE WHEN Estado = 'pedido' THEN 1 ELSE 0 END) as pedidos,
-                SUM(CASE WHEN Estado = 'enviado' THEN 1 ELSE 0 END) as enviados,
-                SUM(CASE WHEN Estado = 'en_reparto' THEN 1 ELSE 0 END) as en_reparto,
-                SUM(CASE WHEN Estado = 'entregado' THEN 1 ELSE 0 END) as entregados
+            SELECT COUNT(*) AS total,
+                SUM(CASE WHEN Estado = 'pedido' THEN 1 ELSE 0 END) AS pedidos,
+                SUM(CASE WHEN Estado = 'enviado' THEN 1 ELSE 0 END) AS enviados,
+                SUM(CASE WHEN Estado = 'en_reparto' THEN 1 ELSE 0 END) AS en_reparto,
+                SUM(CASE WHEN Estado = 'entregado' THEN 1 ELSE 0 END) AS entregados
             FROM HUB_Compras WHERE Activo = 1
         """)
-        row = cur.fetchone()
+        row = cur.fetchone() or {}
         return {
-            "total": row["total"] or 0,
-            "pedidos": row["pedidos"] or 0,
-            "enviados": row["enviados"] or 0,
-            "en_reparto": row["en_reparto"] or 0,
-            "entregados": row["entregados"] or 0,
+            "total": row.get("total") or 0,
+            "pedidos": row.get("pedidos") or 0,
+            "enviados": row.get("enviados") or 0,
+            "en_reparto": row.get("en_reparto") or 0,
+            "entregados": row.get("entregados") or 0,
         }
     finally:
         conn.close()
@@ -82,14 +104,10 @@ def obtener_compra(compra_id: int, current_user: dict = Depends(get_current_user
     conn = get_connection()
     try:
         cur = conn.cursor(as_dict=True)
-        cur.execute("SELECT * FROM HUB_Compras WHERE Id = %s AND Activo = 1", (compra_id,))
+        cur.execute(f"SELECT {COLS} FROM HUB_Compras WHERE Id = %s AND Activo = 1", (compra_id,))
         row = cur.fetchone()
         if not row:
             raise HTTPException(status_code=404, detail="Compra no encontrada")
-        r = dict(row)
-        for k in ("FechaPedido", "FechaEnviado", "FechaEnReparto", "FechaEntregado", "FechaCreacion"):
-            if r.get(k) is not None:
-                r[k] = str(r[k])
-        return r
+        return _convertir_fechas(row)
     finally:
         conn.close()

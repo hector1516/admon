@@ -88,7 +88,7 @@ import Input from '$lib/components/Input.svelte';
 		return `En ${diff} días`;
 	}
 
-	function comprasFiltradas() {
+	let comprasFiltradas = $derived.by(() => {
 		// Deduplicate by description - keep latest record for each unique description
 		const seen = new Map();
 		for (const c of compras) {
@@ -101,16 +101,14 @@ import Input from '$lib/components/Input.svelte';
 		}
 		const deduped = Array.from(seen.values());
 		
-		return deduped.filter(c => {
-			if (busqueda.trim()) {
-				const q = busqueda.trim().toLowerCase();
-				return (c.Descripcion || '').toLowerCase().includes(q) ||
-					c.Plataforma.toLowerCase().includes(q) ||
-					c.Estado.toLowerCase().includes(q);
-			}
-			return true;
-		});
-	}
+		if (!busqueda.trim()) return deduped;
+		const q = busqueda.trim().toLowerCase();
+		return deduped.filter(c =>
+			(c.Descripcion || '').toLowerCase().includes(q) ||
+			c.Plataforma.toLowerCase().includes(q) ||
+			c.Estado.toLowerCase().includes(q)
+		);
+	});
 
 	async function cargar() {
 		loading = true;
@@ -145,7 +143,7 @@ import Input from '$lib/components/Input.svelte';
 
 		<h1><Package size={24} /> Compras en Línea</h1>
 		<div style="flex:1"></div>
-		<span class="badge badge-primary" style="font-size: var(--font-size-xs);">{comprasFiltradas().length} paquetes</span>
+		<span class="badge badge-primary" style="font-size: var(--font-size-xs);">{comprasFiltradas.length} paquetes</span>
 	</div>
 
 	<div class="field">
@@ -156,7 +154,7 @@ import Input from '$lib/components/Input.svelte';
 		<LoadingState message="Cargando compras..." />
 	{:else if errorMsg}
 		<ErrorState message={errorMsg} onRetry={cargar} />
-	{:else if comprasFiltradas().length === 0}
+	{:else if comprasFiltradas.length === 0}
 		<EmptyState
 			title="No hay compras registradas"
 			description="Los paquetes se sincronizan automáticamente desde los correos cada 5 minutos"
@@ -164,7 +162,7 @@ import Input from '$lib/components/Input.svelte';
 		/>
 	{:else}
 		<div class="grid">
-			{#each comprasFiltradas() as c (c.Id)}
+			{#each comprasFiltradas as c (c.Id)}
 				<button
 					class="card-compra"
 					on:click={() => navigate(`/compras/${c.Id}`)}
