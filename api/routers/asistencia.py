@@ -124,7 +124,7 @@ def get_asistencia(current_user: dict = Depends(get_current_user)):
                   AND {EV2} < DATEADD(day, 1, CAST(CAST(GETDATE() AS date) AS datetime))
                 ORDER BY p2.Id DESC
             ) ult
-            WHERE u.Activo = 1
+            WHERE u.Activo = 1 AND u.Nombre NOT IN ('Oscar Castillo', 'IT Support')
             GROUP BY u.Id, u.Nombre, ult.ultimo_tipo
             ORDER BY u.Nombre
         """, (AJUSTE_ENTRADA_MIN, AJUSTE_ENTRADA_MIN))

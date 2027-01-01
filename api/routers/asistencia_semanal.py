@@ -60,7 +60,7 @@ def _consultar_reportes_firmados(conn, inicio, fin):
     """
     cur = conn.cursor(as_dict=True)
     try:
-        cur.execute("SELECT Id, Nombre FROM HUB_Users WHERE Activo = 1")
+        cur.execute("SELECT Id, Nombre FROM HUB_Users WHERE Activo = 1 AND Nombre NOT IN ('Oscar Castillo', 'IT Support')")
         ids_por_nombre = {}
         usuarios_activos = set()
         for u in cur.fetchall() or []:
@@ -251,7 +251,7 @@ def _consultar_rango(conn, inicio, fin, id_usuario=None):
         usuarios_base = []
         sql_usuarios = (
             "SELECT Id AS id_usuario, ISNULL(Nombre, '(sin usuario)') AS nombre "
-            "FROM HUB_Users WHERE Activo = 1"
+            "FROM HUB_Users WHERE Activo = 1 AND Nombre NOT IN ('Oscar Castillo', 'IT Support')"
         )
         params_usuarios = []
         if id_usuario:
