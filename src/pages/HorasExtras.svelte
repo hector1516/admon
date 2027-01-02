@@ -2,8 +2,7 @@
 	import BlurFade from '$lib/components/BlurFade.svelte';
 	import { onMount } from 'svelte';
 	import { auth } from '$lib/stores/auth';
-	import { get } from 'svelte/store';
-	import { ArrowLeft, Clock, Download, FileText } from 'lucide-svelte';
+		import { ArrowLeft, Clock, Download, FileText } from 'lucide-svelte';
 	import LoadingState from '$lib/components/LoadingState.svelte';
 	import ErrorState from '$lib/components/ErrorState.svelte';
 	import Button from '$lib/components/Button.svelte';
@@ -22,7 +21,7 @@
 
 	async function cargarUsuarios() {
 		try {
-			const token = get(auth).token || '';
+			const token = auth.getToken() || '';
 			const res = await fetch('/api/horas-extras/usuarios', { headers: { Authorization: `Bearer ${token}` } });
 			if (!res.ok) throw new Error(`Error ${res.status}`);
 			const data = await res.json();
@@ -36,7 +35,7 @@
 		loading = true;
 		errorMsg = '';
 		try {
-			const token = get(auth).token || '';
+			const token = auth.getToken() || '';
 			const res = await fetch(`/api/horas-extras/borrador?user_id=${userId}`, { headers: { Authorization: `Bearer ${token}` } });
 			if (!res.ok) throw new Error(`Error ${res.status}`);
 			const data = await res.json();
@@ -70,7 +69,7 @@
 
 	async function verPDF(id: number) {
 		try {
-			const token = get(auth).token || '';
+			const token = auth.getToken() || '';
 			const res = await fetch(`/api/horas-extras/reporte/${id}/pdf`, { headers: { Authorization: `Bearer ${token}` } });
 			if (!res.ok) throw new Error(`Error ${res.status}`);
 			const blob = await res.blob();

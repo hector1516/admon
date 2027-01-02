@@ -42,7 +42,7 @@ def _check_permiso(user):
         raise HTTPException(status_code=403, detail="Sin permiso para ver horas extras")
 
 
-@router.get("/api/horas-extras/usuarios")
+@router.get("/usuarios")
 def listar_usuarios(current_user: dict = Depends(get_current_user)):
     """Lista usuarios activos para el filtro."""
     _check_permiso(current_user)
@@ -57,7 +57,7 @@ def listar_usuarios(current_user: dict = Depends(get_current_user)):
         conn.close()
 
 
-@router.get("/api/horas-extras/borrador")
+@router.get("/borrador")
 def get_borrador(user_id: int = Query(...), current_user: dict = Depends(get_current_user)):
     """Obtiene horas extras pendientes de un usuario."""
     _check_permiso(current_user)
@@ -98,7 +98,7 @@ def get_borrador(user_id: int = Query(...), current_user: dict = Depends(get_cur
         conn.close()
 
 
-@router.get("/api/horas-extras/reportes")
+@router.get("/reportes")
 def listar_reportes(user_id: int = Query(...), current_user: dict = Depends(get_current_user)):
     """Lista reportes cerrados de un usuario."""
     _check_permiso(current_user)
@@ -123,7 +123,7 @@ def listar_reportes(user_id: int = Query(...), current_user: dict = Depends(get_
         conn.close()
 
 
-@router.get("/api/horas-extras/reporte/{id_reporte}/pdf")
+@router.get("/reporte/{id_reporte}/pdf")
 def pdf_reporte(id_reporte: int, current_user: dict = Depends(get_current_user)):
     """Descarga PDF de un reporte cerrado."""
     _check_permiso(current_user)
