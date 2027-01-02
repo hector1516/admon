@@ -28,6 +28,7 @@ import GlitchButton from '$lib/components/GlitchButton.svelte';
 		{ Icon: Trophy, color: '#FBBC04', title: 'ECCSA Legends', desc: 'Ranking y puntos', path: '/legends' },
 		{ Icon: Activity, color: '#34A853', title: 'Estatus de Servicios', desc: 'Monitoreo de servicios', path: '/estatus_servicios' },
 			{ Icon: Package, color: '#1A73E8', title: 'Compras en L\u00ednea', desc: 'Seguimiento de paquetes', path: '/compras' },
+{ Icon: Clock, color: '#FF6B00', title: 'Horas Extras', desc: 'Ver horas de todos los usuarios', path: '/horas-extras', perm: 'acceso_reportes' },
 ];
 
 	let user = $state(null);
