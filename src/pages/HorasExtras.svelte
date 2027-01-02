@@ -89,7 +89,7 @@
 <BlurFade>
 <div class="page">
 	<div class="header">
-		<h1><Clock size={24} /> Horas Extras — Vista Admin</h1>
+		<h1><Clock size={24} /> Horas Extras</h1>
 	</div>
 
 	<div class="filtro">
