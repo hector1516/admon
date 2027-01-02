@@ -38,8 +38,9 @@ class CerrarReq(BaseModel):
 
 def _check_permiso(user):
     """Verifica que el usuario tenga permiso para ver horas extras de otros."""
-    if not (user.get("AccesoReportes") or user.get("AccesoUsuarios") or user.get("AccesoConfiguracion")):
-        raise HTTPException(status_code=403, detail="Sin permiso para ver horas extras")
+    # Permitir a todos los usuarios autenticados
+    if not user:
+        raise HTTPException(status_code=401, detail="No autenticado")
 
 
 @router.get("/usuarios")
