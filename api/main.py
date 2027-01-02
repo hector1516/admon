@@ -322,10 +322,12 @@ from api.routers import mi_asistencia as mi_asistencia_router
 from api.routers import vales_salud as vales_salud_router
 from api.routers import guardias as guardias_router
 from api.routers import asistencia_semanal as asistencia_semanal_router
+from api.routers import horas_extras as horas_extras_router
 app.include_router(asistencia_router.router)
 app.include_router(mi_asistencia_router.router, prefix="/api/mi-asistencia", tags=["mi-asistencia"])
 app.include_router(guardias_router.router, tags=["guardias"])
 app.include_router(asistencia_semanal_router.router, tags=["asistencia-semanal"])
+app.include_router(horas_extras_router.router, prefix="/api/horas-extras", tags=["horas-extras"])
 app.include_router(vales_salud_router.router, tags=["vales-salud"])
 from api.routers import automoviles as automoviles_router
 app.include_router(automoviles_router.router)

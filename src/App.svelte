@@ -47,6 +47,7 @@ import EstatusServicios from './pages/EstatusServicios.svelte';
 	import Compras from './pages/Compras.svelte';
 	import ComprasDetalle from './pages/ComprasDetalle.svelte';
 	import Guardias from './pages/Guardias.svelte';
+import HorasExtras from './pages/HorasExtras.svelte';
 
 	let ready = $state(false);
 	let splashDone = $state(false);
@@ -267,6 +268,8 @@ import EstatusServicios from './pages/EstatusServicios.svelte';
 				<Panel initialTab="notas" />
 			{:else if $path === '/compras'}
 				<Compras />
+			{:else if $path === '/horas-extras'}
+				<HorasExtras />
 			{:else if $path.startsWith('/compras/')}
 				<ComprasDetalle id={$path.split('/')[2]} />
 			{:else if $path === '/guardias'}

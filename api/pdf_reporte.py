@@ -431,7 +431,7 @@ def build_service_report_pdf(report: dict, tecnicos_adicionales: list = None, fo
     _set_cached_pdf(f"srv_{folio}", pdf_bytes)
     return pdf_bytes
 
-def generate_horas_extras_reporte_pdf(nombre, registros, total_horas, sueldo_semana, periodo_inicio, periodo_fin, notas=None, folio=None):
+def generate_horas_extras_reporte_pdf(nombre, registros, total_horas, sueldo_semana, periodo_inicio, periodo_fin, notas=None, folio=None, config_lft=None):
     """Genera PDF de reporte de horas extras replicando formato Excel 'Tiempo Extra'.
 
     Columnas: Dia, Fecha, Hora Extra, Hora Acc, Descripcion, Entrada, Salida,
@@ -658,6 +658,71 @@ def generate_horas_extras_reporte_pdf(nombre, registros, total_horas, sueldo_sem
         ('LEFTPADDING', (0,0), (-1,-1), 8),
         ('RIGHTPADDING', (0,0), (-1,-1), 8),
     ]))
+    story.append(resumen_table)
+    story.append(Spacer(1, 12))
+    
+    # LFT breakdown
+    cfg = config_lft or {}
+    dias_trabajo = int(cfg.get("dias_trabajo_semana", 5)) if cfg else 5
+    horas_jornada = float(cfg.get("horas_jornada", 8)) if cfg else 8.0
+    he_dobles_max = float(cfg.get("horas_extras_dobles_max", 9)) if cfg else 9.0
+    sueldo_hora = (sueldo_semana / dias_trabajo / horas_jornada) if (dias_trabajo > 0 and horas_jornada > 0) else 0
+    he_dobles = min(total_horas, he_dobles_max)
+    he_triples = max(0, total_horas - he_dobles_max)
+    monto_dobles = he_dobles * sueldo_hora * 2
+    monto_triples = he_triples * sueldo_hora * 3
+    monto_total = monto_dobles + monto_triples
+    
+    big_total = Paragraph(f"<b>{total_horas:.2f}</b> <font size=10>horas extras</font>",
+                          ParagraphStyle('BigTotal', fontName='Helvetica-Bold', fontSize=18, leading=22,
+                                        textColor=colors.HexColor('#EB6C24'), alignment=1))
+    story.append(big_total)
+    story.append(Spacer(1, 8))
+    
+    breakdown_data = [
+        [Paragraph("<b>Concepto</b>", style_th), Paragraph("<b>Horas</b>", style_th),
+         Paragraph("<b>Tarifa</b>", style_th), Paragraph("<b>Monto</b>", style_th),
+         Paragraph("<b>Art. LFT</b>", style_th)],
+        [Paragraph("Horas extras dobles (primeras 9h/semana)", style_td),
+         Paragraph(f"{he_dobles:.2f}", style_td), Paragraph("2x", style_td),
+         Paragraph(f"${monto_dobles:,.2f}", style_td), Paragraph("Art. 68", style_td)],
+        [Paragraph("Horas extras triples (siguientes)", style_td),
+         Paragraph(f"{he_triples:.2f}", style_td), Paragraph("3x", style_td),
+         Paragraph(f"${monto_triples:,.2f}", style_td), Paragraph("Art. 68", style_td)],
+        [Paragraph("<b>TOTAL</b>", style_bold),
+         Paragraph(f"<b>{total_horas:.2f}</b>", style_bold),
+         Paragraph("", style_td),
+         Paragraph(f"<b>${monto_total:,.2f}</b>", style_bold),
+         Paragraph("", style_td)],
+    ]
+    bd_table = Table(breakdown_data, colWidths=[250, 80, 80, 120, 80])
+    bd_table.setStyle(TableStyle([
+        ('GRID', (0,0), (-1,-1), 0.5, colors.HexColor('#E2E8F0')),
+        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#F8FAFC')),
+        ('BACKGROUND', (0,-1), (-1,-1), colors.HexColor('#FFF7ED')),
+        ('LINEABOVE', (0,-1), (-1,-1), 1, colors.HexColor('#EB6C24')),
+        ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
+        ('TOPPADDING', (0,0), (-1,-1), 3),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 3),
+        ('LEFTPADDING', (0,0), (-1,-1), 6),
+        ('RIGHTPADDING', (0,0), (-1,-1), 6),
+    ]))
+    story.append(bd_table)
+    story.append(Spacer(1, 8))
+    
+    lft_calc = Paragraph(
+        f"<font size=8><b>Calculo segun LFT:</b><br/>"
+        f"Sueldo semanal: ${sueldo_semana:,.2f} | Dias de trabajo: {dias_trabajo} | Horas/jornada: {horas_jornada}<br/>"
+        f"Sueldo por hora: ${sueldo_hora:,.2f} (${sueldo_semana:,.2f} / {dias_trabajo} dias / {horas_jornada} h)<br/>"
+        f"Horas extras dobles: {he_dobles:.2f} h x ${sueldo_hora:,.2f} x 2 = ${monto_dobles:,.2f} (Art. 68 LFT)<br/>"
+        f"Horas extras triples: {he_triples:.2f} h x ${sueldo_hora:,.2f} x 3 = ${monto_triples:,.2f} (Art. 68 LFT)<br/>"
+        f"Prima dominical: 25% adicional (Art. 71 LFT)<br/>"
+        f"Topes: max 3h/dia (Art. 66), max 9h/semana (Art. 66), no se puede obligar mas (Art. 68).<br/>"
+        f"Jornada maxima: 8h diurnas, 7h nocturnas, 7.5h mixtas (Art. 60-61 LFT).</font>",
+        ParagraphStyle('LFTCalc', parent=styles['Normal'], fontName='Helvetica', fontSize=8, leading=10, textColor=colors.HexColor('#334155'))
+    )
+    story.append(lft_calc)
+    story.append(Spacer(1, 12))
     story.append(resumen_table)
     story.append(Spacer(1, 20))
 
